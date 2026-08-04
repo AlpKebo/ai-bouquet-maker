@@ -218,7 +218,7 @@ export default function Home() {
       <main className="mx-auto max-w-3xl px-5 py-12 sm:py-20">
         <header className="text-center">
           <p className="text-[0.7rem] uppercase tracking-[0.42em] text-[var(--muted)]">
-            AI Bouquet Maker
+            {`${RECIPIENT_NAME}'s Bouquet Maker`}
           </p>
           <h1 className="mt-5 font-[family-name:var(--font-cormorant)] text-6xl font-light tracking-[0.22em] text-[var(--foreground)] sm:text-7xl">
             {RECIPIENT_NAME.toUpperCase()}
