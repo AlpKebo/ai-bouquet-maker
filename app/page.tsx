@@ -234,7 +234,7 @@ export default function Home() {
             {SPECIAL_DATE}
           </p>
           <p className="mt-4 text-sm text-[var(--muted)]">
-            Sana özel bir buket tasarla.
+            {"Manitanın kredi kartını çaldın, istediğin çiçeği tasarla!"}
           </p>
         </header>
 
@@ -253,28 +253,28 @@ export default function Home() {
 
           <div>
             <label className="block text-sm font-medium" htmlFor="reason">
-              Neden gönderiyorsun?
+              {"Alp'e bir not"}
             </label>
             <textarea
               id="reason"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               rows={2}
-              placeholder="Her şeyi güzelleştirdiğin için."
+              placeholder="Kartını geri vermiyorum bu arada."
               className="field mt-2 resize-y"
             />
           </div>
 
           <div>
             <label className="block text-sm font-medium" htmlFor="description">
-              Onu nasıl tarif edersin?
+              Buketi nasıl hayal ediyorsun?
             </label>
             <textarea
               id="description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={2}
-              placeholder="Neşeli, zarif, sıcak ve sakin biri."
+              placeholder="Neşeli, zarif, sıcak tonlarda ve bol yeşillikli."
               className="field mt-2 resize-y"
             />
           </div>
@@ -358,9 +358,7 @@ export default function Home() {
               </div>
               {result.description && (
                 <div>
-                  <dt className="inline text-[var(--gold)]">
-                    {RECIPIENT_NAME}:{" "}
-                  </dt>
+                  <dt className="inline text-[var(--gold)]">Tarif: </dt>
                   <dd className="inline text-[var(--muted)]">
                     {result.description}
                   </dd>
@@ -368,7 +366,9 @@ export default function Home() {
               )}
               {result.reason && (
                 <div>
-                  <dt className="inline text-[var(--gold)]">Neden: </dt>
+                  <dt className="inline text-[var(--gold)]">
+                    {"Alp'e notun: "}
+                  </dt>
                   <dd className="inline text-[var(--muted)]">{result.reason}</dd>
                 </div>
               )}

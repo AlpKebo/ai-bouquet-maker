@@ -23,7 +23,7 @@ const cormorant = Cormorant_Garamond({
 
 export const metadata: Metadata = {
   title: `${RECIPIENT_NAME} için buket`,
-  description: `${RECIPIENT_NAME}'ya özel bir buket tasarla.`,
+  description: "İstediğin çiçeği seç, buketini tasarla.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

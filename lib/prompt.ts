@@ -1,6 +1,7 @@
 import { FLOWERS, STYLES } from "./constants";
 
 export type BouquetInput = {
+  /** Alp'e bırakılan kişisel not. Kaydediliyor ama prompt'a girmiyor. */
   reason: string;
   description: string;
   flowers: string[];
@@ -31,14 +32,11 @@ export function buildPrompt(input: BouquetInput): string {
   }
 
   if (input.description.trim()) {
-    parts.push(
-      `The bouquet should reflect her: ${input.description.trim()}.`
-    );
+    parts.push(`Desired look: ${input.description.trim()}.`);
   }
 
-  if (input.reason.trim()) {
-    parts.push(`It is a gift given because: ${input.reason.trim()}.`);
-  }
+  // input.reason bilerek atlanıyor: o Alp'e yazılan bir not, buketin tarifi
+  // değil. Prompt'a koyarsak görseli alakasız şekilde etkiler.
 
   parts.push(`Style: ${style}.`);
   parts.push(
