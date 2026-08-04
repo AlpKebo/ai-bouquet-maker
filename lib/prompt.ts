@@ -18,7 +18,9 @@ export function buildPrompt(input: BouquetInput): string {
   const flowers = input.flowers.map((f) => toEnglish(f, FLOWERS));
   const style = toEnglish(input.style, STYLES);
 
-  const parts = ["Create a beautiful flower bouquet for a mother."];
+  const parts = [
+    "Create a beautiful romantic flower bouquet as a gift for a beloved girlfriend.",
+  ];
 
   if (flowers.length > 0) {
     const list =
@@ -30,7 +32,7 @@ export function buildPrompt(input: BouquetInput): string {
 
   if (input.description.trim()) {
     parts.push(
-      `The bouquet should reflect this person: ${input.description.trim()}.`
+      `The bouquet should reflect her: ${input.description.trim()}.`
     );
   }
 

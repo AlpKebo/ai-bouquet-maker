@@ -1,6 +1,13 @@
 // Çiçek ve stil listeleri. Türkçe etiket kullanıcıya gösterilir,
 // İngilizce karşılığı fal.ai prompt'una girer.
 
+// Buketin kime hazırlandığı ve sayfaya işlenen tarih.
+export const RECIPIENT_NAME = "Eda";
+export const SPECIAL_DATE = "01.01.2025";
+
+// İndirilen görsele damgalanan not. Seçilen çiçekten bağımsız, hep aynı.
+export const GIFT_MESSAGE = "Seni çok seven manitandan sana ufak bir hediye";
+
 export const FLOWERS = [
   { label: "Gül", en: "roses" },
   { label: "Lale", en: "tulips" },

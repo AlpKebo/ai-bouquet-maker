@@ -1,5 +1,6 @@
 import { fal } from "@fal-ai/client";
 import { buildPrompt } from "@/lib/prompt";
+import { RECIPIENT_NAME } from "@/lib/constants";
 import { supabase } from "@/lib/supabase";
 
 fal.config({ credentials: process.env.FAL_KEY });
@@ -55,7 +56,7 @@ export async function POST(request: Request) {
   const { data, error } = await supabase
     .from("bouquets")
     .insert({
-      recipient: "anne",
+      recipient: RECIPIENT_NAME,
       reason,
       description,
       flowers,
@@ -71,7 +72,7 @@ export async function POST(request: Request) {
     return Response.json({
       bouquet: {
         id: crypto.randomUUID(),
-        recipient: "anne",
+        recipient: RECIPIENT_NAME,
         reason,
         description,
         flowers,
