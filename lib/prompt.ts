@@ -4,6 +4,8 @@ export type BouquetInput = {
   description: string;
   flowers: string[];
   style: string;
+  /** Sevgilinin adının baş harfi; buketteki karta yazdırılıyor. Boş olabilir. */
+  initial: string;
 };
 
 // Türkçe etiketi İngilizce karşılığına çevirir, bulamazsa etiketi olduğu gibi bırakır.
@@ -41,6 +43,16 @@ export function buildPrompt(input: BouquetInput): string {
   }
 
   parts.push(`Overall style: ${style}.`);
+
+  // Çiçekçilerin buketlere iliştirdiği küçük not kartı. Üzerinde sadece
+  // sevgilinin baş harfi var: tek harf, modelin okunaklı basabildiği
+  // nadir yazı türlerinden biri. Uzun metin isteseydik karalamaya dönerdi.
+  if (input.initial) {
+    parts.push(
+      `A small cream-colored paper gift tag hangs from the ribbon at the front of the bouquet.`,
+      `The tag shows one single elegant handwritten capital letter "${input.initial}" and nothing else — the letter is centered, correctly formed and clearly legible.`
+    );
+  }
 
   // flux-2 pro detay ve ışık tarifine iyi yanıt veriyor; buket gibi
   // yoğun dokulu bir öznede asıl farkı bu satırlar yaratıyor.

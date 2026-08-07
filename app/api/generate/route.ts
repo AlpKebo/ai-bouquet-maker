@@ -16,6 +16,19 @@ type GenerateBody = {
   style?: string;
 };
 
+// Buketteki karta yazılacak baş harf. Türkçe'ye özgü harfleri ASCII
+// karşılığına indiriyoruz: model "Ş" veya "Ğ"yi çoğu zaman bozuk çiziyor,
+// "S" ve "G" ise okunaklı çıkıyor.
+const INITIAL_MAP: Record<string, string> = {
+  Ç: "C", Ğ: "G", İ: "I", Ö: "O", Ş: "S", Ü: "U",
+};
+
+function firstInitial(name: string): string {
+  const char = name.trim().charAt(0).toLocaleUpperCase("tr-TR");
+  const ascii = INITIAL_MAP[char] ?? char;
+  return /^[A-Z]$/.test(ascii) ? ascii : "";
+}
+
 function clean(value: unknown, maxLength: number): string {
   if (typeof value !== "string") return "";
   // Satır sonlarını tek boşluğa indiriyoruz: hem damgada hem sürpriz
@@ -65,7 +78,12 @@ export async function POST(request: Request) {
     return Response.json({ error: limit.error }, { status: limit.status });
   }
 
-  const prompt = buildPrompt({ description, flowers, style });
+  const prompt = buildPrompt({
+    description,
+    flowers,
+    style,
+    initial: firstInitial(recipientName),
+  });
 
   let imageUrl: string | undefined;
   try {

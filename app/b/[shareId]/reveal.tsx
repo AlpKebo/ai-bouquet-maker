@@ -118,71 +118,68 @@ export default function Reveal({ bouquet }: { bouquet: Bouquet }) {
           </button>
         </main>
       ) : (
-        <main className="mx-auto max-w-2xl px-6 py-14 sm:py-20">
-          <header className="reveal-item text-center" style={{ "--i": 0 } as CSSProperties}>
-            <p className="text-[0.7rem] uppercase tracking-[0.42em] text-[var(--muted)]">
-              Senin için hazırlandı
-            </p>
-            <h1 className="mt-5 font-[family-name:var(--font-cormorant)] text-5xl font-light tracking-[0.18em] text-[var(--foreground)] sm:text-6xl">
-              {name.toUpperCase()}
-            </h1>
-            <div className="mx-auto mt-6 flex max-w-xs items-center gap-4">
-              <div className="hairline flex-1" />
-              <span className="text-[0.6rem] text-[var(--gold)]">◆</span>
-              <div className="hairline flex-1" />
+        // Buket ve not yan yana: kız arkadaşı sayfayı açtığında notu
+        // görmek için aşağı kaydırmak zorunda kalmıyor. Dar ekranda alt
+        // alta düşüyor, o yüzden görselin yüksekliği sınırlı.
+        <main className="mx-auto flex min-h-dvh max-w-5xl items-center px-6 py-10">
+          <div className="grid w-full items-center gap-8 md:grid-cols-2 md:gap-12">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={bouquet.image_url}
+              alt={`${name} için hazırlanmış buket`}
+              className="reveal-item mx-auto max-h-[42vh] w-full rounded-xl border border-[var(--gold-faint)] object-contain md:max-h-[80vh]"
+              style={{ "--i": 1 } as CSSProperties}
+            />
+
+            <div className="text-center md:text-left">
+              <header
+                className="reveal-item"
+                style={{ "--i": 0 } as CSSProperties}
+              >
+                <p className="text-[0.7rem] uppercase tracking-[0.42em] text-[var(--muted)]">
+                  Senin için hazırlandı
+                </p>
+                <h1 className="mt-4 font-[family-name:var(--font-cormorant)] text-4xl font-light tracking-[0.18em] text-[var(--foreground)] sm:text-5xl">
+                  {name.toUpperCase()}
+                </h1>
+                <div className="mt-5 flex max-w-[14rem] items-center gap-4 mx-auto md:mx-0">
+                  <div className="hairline flex-1" />
+                  <span className="text-[0.6rem] text-[var(--gold)]">◆</span>
+                  <div className="hairline flex-1" />
+                </div>
+              </header>
+
+              {bouquet.message && (
+                <p
+                  className="reveal-item mt-7 font-[family-name:var(--font-cormorant)] text-xl font-light italic leading-relaxed text-[var(--foreground)] sm:text-2xl"
+                  style={{ "--i": 2 } as CSSProperties}
+                >
+                  “{bouquet.message}”
+                </p>
+              )}
+
+              {dateLine && (
+                <p
+                  className="reveal-item mt-7 font-[family-name:var(--font-cormorant)] text-base tracking-[0.24em] text-[var(--gold)] sm:text-lg"
+                  style={{ "--i": 3 } as CSSProperties}
+                >
+                  {dateLine}
+                </p>
+              )}
+
+              <div
+                className="reveal-item mt-10"
+                style={{ "--i": 4 } as CSSProperties}
+              >
+                <Link
+                  href="/"
+                  className="text-sm text-[var(--muted)] underline-offset-4 transition-colors hover:text-[var(--gold)] hover:underline"
+                >
+                  Sen de sevdiğin birine buket hazırla →
+                </Link>
+              </div>
             </div>
-          </header>
-
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={bouquet.image_url}
-            alt={`${name} için hazırlanmış buket`}
-            className="reveal-item mt-10 w-full rounded-xl border border-[var(--gold-faint)]"
-            style={{ "--i": 1 } as CSSProperties}
-          />
-
-          {bouquet.message && (
-            <p
-              className="reveal-item mt-10 text-center font-[family-name:var(--font-cormorant)] text-2xl font-light italic leading-relaxed text-[var(--foreground)]"
-              style={{ "--i": 2 } as CSSProperties}
-            >
-              “{bouquet.message}”
-            </p>
-          )}
-
-          <div
-            className="reveal-item mt-10 text-center"
-            style={{ "--i": 3 } as CSSProperties}
-          >
-            <div className="mx-auto flex max-w-[12rem] items-center gap-4">
-              <div className="hairline flex-1" />
-              <span className="text-[0.6rem] text-[var(--gold)]">◆</span>
-              <div className="hairline flex-1" />
-            </div>
-
-            {dateLine && (
-              <p className="mt-6 font-[family-name:var(--font-cormorant)] text-lg tracking-[0.24em] text-[var(--gold)]">
-                {dateLine}
-              </p>
-            )}
           </div>
-
-          <footer
-            className="reveal-item mt-20 text-center"
-            style={{ "--i": 4 } as CSSProperties}
-          >
-            <div className="mx-auto flex max-w-xs items-center gap-4">
-              <div className="hairline flex-1" />
-              <span className="text-[0.6rem] text-[var(--gold)]">◆</span>
-              <div className="hairline flex-1" />
-            </div>
-            <Link
-              href="/"
-              className="mt-6 inline-block text-sm text-[var(--muted)] underline-offset-4 transition-colors hover:text-[var(--gold)] hover:underline"
-            >
-              Sen de sevdiğin birine buket hazırla →
-            </Link>
-          </footer>
         </main>
       )}
     </div>
