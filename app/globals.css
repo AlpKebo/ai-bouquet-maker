@@ -11,10 +11,10 @@
    Hediye sayfası olduğu için prefers-color-scheme'e uymuyor, her
    cihazda aynı görünüyor. */
 :root {
-  --background: #fdf3f6;
-  --foreground: #40202f;
-  --muted: #8a6070;
-  --line: rgba(64, 32, 47, 0.1);
+  --background: #fbe6ee;
+  --foreground: #3b1c2a;
+  --muted: #855a6c;
+  --line: rgba(59, 28, 42, 0.12);
 
   /* Etkileşim rengi */
   --rose: #c94f7c;
@@ -27,7 +27,7 @@
   --gold-dim: rgba(176, 135, 60, 0.34);
   --gold-faint: rgba(176, 135, 60, 0.16);
 
-  --tint: #fbe4ec;
+  --tint: #f7d8e4;
   --alert: #9c2438;
   --alert-faint: rgba(156, 36, 56, 0.08);
 
@@ -55,9 +55,9 @@ html {
   /* Üstte gül pembesi bir hâle, altta krem bir aydınlık, sağda şeftali:
      düz pembeyi kırıyor, sayfaya derinlik veriyor. */
   background-image:
-    radial-gradient(1200px 660px at 50% -14%, rgba(244, 160, 192, 0.42), transparent 64%),
-    radial-gradient(900px 560px at 4% 104%, rgba(255, 246, 238, 0.95), transparent 62%),
-    radial-gradient(840px 520px at 98% 36%, rgba(233, 160, 150, 0.24), transparent 62%);
+    radial-gradient(1200px 660px at 50% -14%, rgba(235, 132, 174, 0.55), transparent 64%),
+    radial-gradient(900px 560px at 4% 104%, rgba(255, 241, 232, 0.9), transparent 62%),
+    radial-gradient(840px 520px at 98% 36%, rgba(226, 134, 132, 0.3), transparent 62%);
   background-attachment: fixed;
 }
 
