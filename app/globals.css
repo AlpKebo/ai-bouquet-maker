@@ -11,10 +11,10 @@
    Hediye sayfası olduğu için prefers-color-scheme'e uymuyor, her
    cihazda aynı görünüyor. */
 :root {
-  --background: #fbe6ee;
-  --foreground: #3b1c2a;
-  --muted: #855a6c;
-  --line: rgba(59, 28, 42, 0.12);
+  --background: #f6cad9;
+  --foreground: #381826;
+  --muted: #774d5f;
+  --line: rgba(56, 24, 38, 0.14);
 
   /* Etkileşim rengi */
   --rose: #c94f7c;
@@ -55,9 +55,9 @@ html {
   /* Üstte gül pembesi bir hâle, altta krem bir aydınlık, sağda şeftali:
      düz pembeyi kırıyor, sayfaya derinlik veriyor. */
   background-image:
-    radial-gradient(1200px 660px at 50% -14%, rgba(235, 132, 174, 0.55), transparent 64%),
-    radial-gradient(900px 560px at 4% 104%, rgba(255, 241, 232, 0.9), transparent 62%),
-    radial-gradient(840px 520px at 98% 36%, rgba(226, 134, 132, 0.3), transparent 62%);
+    radial-gradient(1200px 660px at 50% -14%, rgba(228, 104, 156, 0.5), transparent 64%),
+    radial-gradient(900px 560px at 4% 104%, rgba(255, 238, 230, 0.85), transparent 62%),
+    radial-gradient(840px 520px at 98% 36%, rgba(219, 112, 118, 0.3), transparent 62%);
   background-attachment: fixed;
 }
 
@@ -65,6 +65,24 @@ body {
   background: transparent;
   color: var(--foreground);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+/* --- arka plandaki çiçek görselleri --- */
+
+.bloom {
+  position: absolute;
+  /* Görsellerin beyaz zemini multiply ile tamamen kayboluyor; geriye
+     sadece çiçek kalıyor. Maske de kalan gölge kenarlarını eritiyor. */
+  mix-blend-mode: multiply;
+  opacity: 0.3;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 34%, transparent 68%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 34%, transparent 68%);
+}
+
+@media (min-width: 640px) {
+  .bloom {
+    opacity: 0.42;
+  }
 }
 
 /* --- arka plana işlenen tarih --- */

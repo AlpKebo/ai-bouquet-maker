@@ -129,7 +129,7 @@ export default function FlowerGallery() {
 
       {/* Seçim çubuğu hep ekranda: kullanıcı listeyi gezerken kaç tane
           seçtiğini ve nasıl geri döneceğini kaybetmesin. */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--gold-faint)] bg-[rgba(251,230,238,0.93)] backdrop-blur">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--gold-faint)] bg-[rgba(246,202,217,0.94)] backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center gap-4 px-5 py-4">
           <p className="flex-1 text-sm text-[var(--muted)]">
             <span className="text-[var(--rose-deep)]">{selected.length}</span> /{" "}
