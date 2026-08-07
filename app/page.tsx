@@ -625,7 +625,7 @@ export default function Home() {
             )}
 
             {shareUrl ? (
-              <div className="mt-7 rounded-xl border border-[var(--gold-dim)] bg-[var(--surface)] p-5">
+              <div className="gilded mt-7 rounded-xl p-5">
                 <p className="text-sm font-medium text-[var(--rose-deep)]">
                   Sürpriz linki hazır
                 </p>
@@ -634,7 +634,7 @@ export default function Home() {
                   buketi ve notunu görecek. Link önizlemesi sürprizi bozmuyor.
                 </p>
 
-                <p className="mt-4 truncate rounded-lg border border-[var(--gold-faint)] bg-white px-3 py-2.5 font-[family-name:var(--font-geist-mono)] text-xs text-[var(--foreground)]">
+                <p className="gilded mt-4 truncate rounded-lg px-3 py-2.5 font-[family-name:var(--font-geist-mono)] text-xs text-[var(--foreground)]">
                   {shareUrl}
                 </p>
 
@@ -713,7 +713,7 @@ export default function Home() {
                     src={bouquet.image_url}
                     alt="Buket"
                     loading="lazy"
-                    className="aspect-square w-full rounded-lg border border-[var(--line)] bg-[var(--tint)] object-cover shadow-[var(--shadow)]"
+                    className="gilded aspect-square w-full rounded-lg object-cover shadow-[var(--shadow)]"
                   />
                   <figcaption className="mt-1.5 truncate text-xs text-[var(--muted)]">
                     {[bouquet.style, bouquet.flowers.join(", ")]

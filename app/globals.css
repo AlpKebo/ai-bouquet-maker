@@ -34,6 +34,30 @@
   --surface: rgba(255, 255, 255, 0.78);
   --surface-solid: #ffffff;
   --shadow: 0 10px 30px rgba(120, 50, 80, 0.09);
+
+  /* Altın kaplama kenar. Tek renk düz ve mat duruyordu; açık-koyu altın
+     duraklarından oluşan degrade metal parlamasını taklit ediyor. */
+  --gold-plate: linear-gradient(
+    135deg,
+    #f3dfae 0%,
+    #b58c3b 20%,
+    #efd799 42%,
+    #98701f 62%,
+    #f5e2b4 82%,
+    #b0873c 100%
+  );
+}
+
+/* Degradeyi kenarlığa uygulamanın yolu: iki katman: içteki dolgu
+   padding-box'a, dıştaki altın border-box'a kırpılıyor. Böylece
+   border-color ile mümkün olmayan metalik kenar elde ediliyor.
+   --fill değiştirilerek dolgu rengi ayarlanabiliyor. */
+.gilded {
+  --fill: var(--surface-solid);
+  border: 1.5px solid transparent;
+  background-image: linear-gradient(var(--fill), var(--fill)), var(--gold-plate);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
 }
 
 @theme inline {
@@ -111,52 +135,63 @@ body {
 /* --- form bileşenleri --- */
 
 .field {
+  --fill: var(--surface-solid);
   width: 100%;
-  border: 1px solid var(--line);
+  border: 1.5px solid transparent;
   border-radius: 0.5rem;
-  background: var(--surface-solid);
+  background-image: linear-gradient(var(--fill), var(--fill)), var(--gold-plate);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
   padding: 0.625rem 0.875rem;
   color: var(--foreground);
   outline: none;
   box-shadow: 0 1px 2px rgba(120, 50, 80, 0.05);
-  transition: border-color 160ms ease, box-shadow 160ms ease;
+  transition: box-shadow 160ms ease;
 }
 
 .field::placeholder {
   color: rgba(138, 96, 112, 0.6);
 }
 
+/* Kenar artık degrade olduğu için odak vurgusu border-color ile
+   yapılamıyor; halkayı box-shadow veriyor. */
 .field:focus {
-  border-color: var(--rose);
-  box-shadow: 0 0 0 3px rgba(201, 79, 124, 0.15);
+  box-shadow: 0 0 0 3px rgba(201, 79, 124, 0.18);
 }
 
 .chip {
-  border: 1px solid var(--line);
+  --fill: var(--surface-solid);
+  border: 1.5px solid transparent;
   border-radius: 9999px;
-  background: var(--surface-solid);
+  background-image: linear-gradient(var(--fill), var(--fill)), var(--gold-plate);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
   padding: 0.375rem 0.875rem;
   font-size: 0.875rem;
   color: var(--muted);
-  transition: all 160ms ease;
+  transition: color 160ms ease, box-shadow 160ms ease;
 }
 
-.chip:hover {
-  border-color: var(--rose-dim);
+.chip:hover:not(:disabled) {
+  color: var(--rose-deep);
 }
 
+/* Kenar hep altın olduğu için seçili durum dolgu ve yazıyla ayrışıyor. */
 .chip[data-active="true"] {
-  border-color: var(--rose);
-  background: var(--rose-faint);
+  --fill: #f9dde8;
   color: var(--rose-deep);
   font-weight: 500;
+  box-shadow: 0 2px 10px rgba(201, 79, 124, 0.2);
 }
 
 .btn-primary {
+  --fill: #f6dbe6;
   width: 100%;
-  border: 1px solid var(--rose);
+  border: 1.5px solid transparent;
   border-radius: 0.5rem;
-  background: linear-gradient(180deg, rgba(201, 79, 124, 0.16), rgba(201, 79, 124, 0.07));
+  background-image: linear-gradient(var(--fill), var(--fill)), var(--gold-plate);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
   padding: 0.875rem 1rem;
   font-family: var(--font-cormorant), Georgia, serif;
   font-size: 1.25rem;
@@ -164,11 +199,12 @@ body {
   text-transform: uppercase;
   color: var(--rose-deep);
   box-shadow: var(--shadow);
-  transition: background-color 160ms ease, opacity 160ms ease;
+  transition: opacity 160ms ease, box-shadow 160ms ease;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: rgba(201, 79, 124, 0.24);
+  --fill: #f2cddd;
+  box-shadow: 0 12px 30px rgba(201, 79, 124, 0.22);
 }
 
 .btn-primary:disabled {
@@ -176,18 +212,21 @@ body {
 }
 
 .btn-ghost {
-  border: 1px solid var(--line);
+  --fill: var(--surface-solid);
+  border: 1.5px solid transparent;
   border-radius: 0.5rem;
-  background: var(--surface-solid);
+  background-image: linear-gradient(var(--fill), var(--fill)), var(--gold-plate);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
   padding: 0.625rem 1rem;
   font-size: 0.9375rem;
   color: var(--muted);
-  transition: all 160ms ease;
+  transition: color 160ms ease, box-shadow 160ms ease;
 }
 
 .btn-ghost:hover:not(:disabled) {
-  border-color: var(--rose-dim);
   color: var(--rose-deep);
+  box-shadow: 0 4px 14px rgba(201, 79, 124, 0.16);
 }
 
 .btn-ghost:disabled {
@@ -225,22 +264,22 @@ body {
   width: 100%;
   align-items: center;
   gap: 0.875rem;
-  border: 1px solid var(--rose-dim);
+  border: 1.5px solid transparent;
   border-radius: 0.75rem;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.95),
-    rgba(251, 228, 236, 0.75)
-  );
+  background-image:
+    linear-gradient(180deg, #ffffff, #fbe4ec),
+    var(--gold-plate);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
   padding: 0.875rem 1rem;
   text-align: left;
   box-shadow: var(--shadow);
-  transition: border-color 160ms ease, transform 160ms ease;
+  transition: transform 160ms ease, box-shadow 160ms ease;
 }
 
 .gallery-cta:hover {
-  border-color: var(--rose);
   transform: translateY(-1px);
+  box-shadow: 0 14px 32px rgba(201, 79, 124, 0.2);
 }
 
 /* --- çiçek galerisi kartları --- */
@@ -267,17 +306,19 @@ body {
   display: block;
   aspect-ratio: 1;
   overflow: hidden;
-  border: 1px solid var(--line);
+  border: 1.5px solid transparent;
   border-radius: 0.75rem;
   /* Beyaz çiçek fotoğrafları beyaz sayfada kaybolmasın diye
      çerçevenin içi hafif pembe. */
-  background: var(--tint);
+  background-image: linear-gradient(var(--tint), var(--tint)), var(--gold-plate);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
   box-shadow: var(--shadow);
-  transition: border-color 160ms ease, box-shadow 160ms ease;
+  transition: box-shadow 160ms ease;
 }
 
 .flower-card:hover:not(:disabled) .flower-card-frame {
-  border-color: var(--rose-dim);
+  box-shadow: 0 12px 28px rgba(201, 79, 124, 0.2);
 }
 
 .flower-card[data-active="true"] .flower-card-frame {
@@ -303,23 +344,26 @@ body {
 /* --- adım göstergesi --- */
 
 .step-dot {
+  --fill: var(--surface-solid);
   display: grid;
   place-items: center;
   width: 1.75rem;
   height: 1.75rem;
-  border: 1px solid var(--line);
+  border: 1.5px solid transparent;
   border-radius: 9999px;
-  background: var(--surface-solid);
+  background-image: linear-gradient(var(--fill), var(--fill)), var(--gold-plate);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
   font-family: var(--font-cormorant), Georgia, serif;
   font-size: 0.875rem;
   color: var(--muted);
-  transition: all 200ms ease;
+  transition: color 200ms ease, box-shadow 200ms ease;
 }
 
 .step-dot[data-active="true"] {
-  border-color: var(--rose);
-  background: var(--rose-faint);
+  --fill: #f9dde8;
   color: var(--rose-deep);
+  box-shadow: 0 2px 10px rgba(201, 79, 124, 0.22);
 }
 
 @keyframes step-in {
@@ -403,10 +447,14 @@ body {
 
 /* Buket fotoğrafı açık zeminde yüzer gibi dursun. */
 .bouquet-frame {
-  border: 1px solid var(--line);
+  border: 2px solid transparent;
   border-radius: 0.75rem;
-  background: var(--surface-solid);
-  box-shadow: 0 18px 44px rgba(120, 50, 80, 0.14);
+  background-image:
+    linear-gradient(var(--surface-solid), var(--surface-solid)),
+    var(--gold-plate);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  box-shadow: 0 18px 44px rgba(120, 50, 80, 0.16);
 }
 
 @media (prefers-reduced-motion: reduce) {

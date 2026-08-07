@@ -9,7 +9,7 @@ import { supabase } from "./supabase";
 //
 // İkisi de env ile ayarlanabilir; kod değiştirmeden gevşetilip sıkılabilir.
 
-const DAILY_LIMIT_PER_IP = readInt(process.env.DAILY_LIMIT_PER_IP, 3);
+const DAILY_LIMIT_PER_IP = readInt(process.env.DAILY_LIMIT_PER_IP, 15);
 const MAX_TOTAL_BOUQUETS = readInt(process.env.MAX_TOTAL_BOUQUETS, 450);
 
 function readInt(value: string | undefined, fallback: number) {
