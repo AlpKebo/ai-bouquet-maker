@@ -165,11 +165,6 @@ export default function Reveal({ bouquet }: { bouquet: Bouquet }) {
                 {dateLine}
               </p>
             )}
-            {bouquet.sender_name && (
-              <p className="mt-3 text-sm tracking-[0.2em] text-[var(--muted)]">
-                {bouquet.sender_name.toUpperCase()}&apos;TEN
-              </p>
-            )}
           </div>
 
           <footer

@@ -7,7 +7,6 @@ import { checkLimits, createShareId, getClientIp, hashIp } from "@/lib/limits";
 fal.config({ credentials: process.env.FAL_KEY });
 
 type GenerateBody = {
-  senderName?: string;
   recipientName?: string;
   message?: string;
   specialDate?: string;
@@ -32,7 +31,6 @@ export async function POST(request: Request) {
     return Response.json({ error: "Geçersiz istek." }, { status: 400 });
   }
 
-  const senderName = clean(body.senderName, LIMITS.name);
   const recipientName = clean(body.recipientName, LIMITS.name);
   const message = clean(body.message, LIMITS.message);
   const specialDate = clean(body.specialDate, LIMITS.specialDate);
@@ -95,7 +93,6 @@ export async function POST(request: Request) {
     .from("bouquets")
     .insert({
       share_id: shareId,
-      sender_name: senderName || null,
       recipient: recipientName,
       message: message || null,
       special_date: specialDate || null,
@@ -117,7 +114,6 @@ export async function POST(request: Request) {
       bouquet: {
         id: crypto.randomUUID(),
         share_id: "",
-        sender_name: senderName || null,
         recipient: recipientName,
         message: message || null,
         special_date: specialDate || null,

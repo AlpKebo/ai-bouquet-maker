@@ -1,24 +1,36 @@
 // Çiçek ve stil listeleri. Türkçe etiket kullanıcıya gösterilir,
 // İngilizce karşılığı fal.ai prompt'una girer.
+//
+// color: çiçeğin gerçek rengi. Etiket bu renkte yazılıyor, böylece
+// kullanıcı listeye bakarken buketin paletini de görüyor. Koyu zemin
+// üzerinde okunacak tonlar seçildi.
+export type Flower = {
+  label: string;
+  en: string;
+  color: string;
+  /** Tek renge sığmayan çiçek; etiketi degrade yazılır. */
+  rainbow?: boolean;
+};
 
-export const FLOWERS = [
-  { label: "Gül", en: "roses" },
-  { label: "Lale", en: "tulips" },
-  { label: "Papatya", en: "daisies" },
-  { label: "Ayçiçeği", en: "sunflowers" },
-  { label: "Lavanta", en: "lavender" },
-  { label: "Zambak", en: "lilies" },
-  { label: "Orkide", en: "orchids" },
-  { label: "Şakayık", en: "peonies" },
-  { label: "Karanfil", en: "carnations" },
-  { label: "Sümbül", en: "hyacinths" },
-  { label: "Nergis", en: "daffodils" },
-  { label: "Menekşe", en: "violets" },
-  { label: "Gardenya", en: "gardenias" },
-  { label: "Yasemin", en: "jasmine" },
-  { label: "Beyaz gül", en: "white roses" },
-  { label: "Kır çiçekleri", en: "wildflowers" },
-] as const;
+export const FLOWERS: readonly Flower[] = [
+  { label: "Gül", en: "roses", color: "#e5484d" },
+  { label: "Lale", en: "tulips", color: "#ef5da8" },
+  { label: "Papatya", en: "daisies", color: "#f5f3e7" },
+  { label: "Ayçiçeği", en: "sunflowers", color: "#f2b705" },
+  { label: "Lavanta", en: "lavender", color: "#a98bf5" },
+  { label: "Zambak", en: "lilies", color: "#f6ead2" },
+  { label: "Orkide", en: "orchids", color: "#c77dff" },
+  { label: "Şakayık", en: "peonies", color: "#f79ab8" },
+  { label: "Karanfil", en: "carnations", color: "#ee5f7d" },
+  { label: "Sümbül", en: "hyacinths", color: "#7f9bf5" },
+  { label: "Nergis", en: "daffodils", color: "#fbcd3e" },
+  { label: "Menekşe", en: "violets", color: "#8b5cf6" },
+  { label: "Gardenya", en: "gardenias", color: "#f2f2ea" },
+  { label: "Yasemin", en: "jasmine", color: "#f8f4e3" },
+  { label: "Beyaz gül", en: "white roses", color: "#ffffff" },
+  // Kır çiçeği tek renk değil; etiketi degrade yazılıyor.
+  { label: "Kır çiçekleri", en: "wildflowers", color: "", rainbow: true },
+];
 
 export const STYLES = [
   { label: "Zarif", en: "elegant" },
@@ -55,7 +67,6 @@ export const LIMITS = {
 export type Bouquet = {
   id: string;
   share_id: string;
-  sender_name: string | null;
   recipient: string | null;
   message: string | null;
   special_date: string | null;

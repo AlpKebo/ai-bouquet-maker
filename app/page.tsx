@@ -25,6 +25,10 @@ type Petal = {
   size: number;
 };
 
+// Form iki adıma bölündü: önce kime/ne yazdığı, sonra buketin tasarımı.
+// Tek uzun formda kullanıcı en önemli alanları geçiştiriyordu.
+type Step = "kime" | "tasarim";
+
 /** "2024-03-12" -> "12.03.2024". Boşsa boş döner. */
 function formatDate(iso: string) {
   if (!iso) return "";
@@ -47,7 +51,8 @@ function slugify(value: string) {
 }
 
 export default function Home() {
-  const [senderName, setSenderName] = useState("");
+  const [step, setStep] = useState<Step>("kime");
+
   const [recipientName, setRecipientName] = useState("");
   const [message, setMessage] = useState("");
   const [dateValue, setDateValue] = useState("");
@@ -195,6 +200,22 @@ export default function Home() {
     });
   }
 
+  function goToDesign() {
+    if (!recipientName.trim()) {
+      setError("Sevgilinin adını yaz.");
+      return;
+    }
+    setError("");
+    setStep("tasarim");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function goBack() {
+    setError("");
+    setStep("kime");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   async function copyLink() {
     if (!shareUrl) return;
     try {
@@ -207,10 +228,6 @@ export default function Home() {
   }
 
   async function generate() {
-    if (!recipientName.trim()) {
-      setError("Sevgilinin adını yaz.");
-      return;
-    }
     if (flowers.length === 0) {
       setError("En az bir çiçek seç.");
       return;
@@ -227,7 +244,6 @@ export default function Home() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          senderName,
           recipientName,
           message,
           specialDate,
@@ -307,185 +323,222 @@ export default function Home() {
               {specialDate}
             </p>
           )}
-          <p className="mt-4 text-sm leading-relaxed text-[var(--muted)]">
-            Sevgiline dakikalar içinde ona özel bir buket hazırla.
-            <br className="hidden sm:block" /> Adını, tarihinizi ve notunu yaz —
-            gerisini biz halledelim.
-          </p>
         </header>
 
-        <section className="mt-14 space-y-7">
-          <div className="grid gap-5 sm:grid-cols-2">
-            <div>
-              <label className="block text-sm font-medium" htmlFor="recipient">
-                Sevgilinin adı
-              </label>
-              <input
-                id="recipient"
-                value={recipientName}
-                onChange={(e) => setRecipientName(e.target.value)}
-                maxLength={LIMITS.name}
-                placeholder="Elif"
-                className="field mt-2"
-              />
+        {!result && (
+          <>
+            {/* Adım göstergesi */}
+            <div className="mt-10 flex items-center justify-center gap-3">
+              <span className="step-dot" data-active={step === "kime"}>
+                1
+              </span>
+              <span className="h-px w-10 bg-[var(--gold-dim)]" />
+              <span className="step-dot" data-active={step === "tasarim"}>
+                2
+              </span>
             </div>
 
-            <div>
-              <label className="block text-sm font-medium" htmlFor="sender">
-                Senin adın{" "}
-                <span className="font-normal text-[var(--muted)]">
-                  (isteğe bağlı)
-                </span>
-              </label>
-              <input
-                id="sender"
-                value={senderName}
-                onChange={(e) => setSenderName(e.target.value)}
-                maxLength={LIMITS.name}
-                placeholder="Ahmet"
-                className="field mt-2"
-              />
-            </div>
-          </div>
+            {step === "kime" ? (
+              <section key="kime" className="step-panel mt-10 space-y-7">
+                <p className="text-center text-sm leading-relaxed text-[var(--muted)]">
+                  Önce kime hazırladığını ve ona ne yazacağını söyle.
+                </p>
 
-          <div>
-            <label className="block text-sm font-medium" htmlFor="message">
-              Ona yazacağın not{" "}
-              <span className="font-normal text-[var(--muted)]">
-                ({message.length}/{LIMITS.message})
-              </span>
-            </label>
-            <textarea
-              id="message"
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              maxLength={LIMITS.message}
-              rows={3}
-              placeholder="Seninle geçen her gün bir öncekinden güzel. İyi ki varsın."
-              className="field mt-2 resize-y"
-            />
-            <p className="mt-1.5 text-xs text-[var(--muted)]">
-              Bu not hem sürpriz sayfasında hem de indirdiğin görselin üzerinde
-              görünür.
-            </p>
-          </div>
+                <div>
+                  <label className="block text-sm font-medium" htmlFor="recipient">
+                    Sevgilinin adı
+                  </label>
+                  <input
+                    id="recipient"
+                    value={recipientName}
+                    onChange={(e) => setRecipientName(e.target.value)}
+                    maxLength={LIMITS.name}
+                    placeholder="Elif"
+                    autoFocus
+                    className="field mt-2"
+                  />
+                </div>
 
-          <div>
-            <label className="block text-sm font-medium" htmlFor="date">
-              Özel tarihiniz{" "}
-              <span className="font-normal text-[var(--muted)]">
-                (isteğe bağlı)
-              </span>
-            </label>
-            <input
-              id="date"
-              type="date"
-              value={dateValue}
-              onChange={(e) => setDateValue(e.target.value)}
-              className="field mt-2"
-            />
-            {dateValue && (
-              <div className="mt-3 flex flex-wrap gap-2">
-                {DATE_LABELS.map((option) => (
-                  <button
-                    key={option}
-                    type="button"
-                    onClick={() => setDateLabel(option)}
-                    data-active={dateLabel === option}
-                    className="chip"
-                  >
-                    {option}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+                <div>
+                  <label className="block text-sm font-medium" htmlFor="date">
+                    Özel tarihiniz{" "}
+                    <span className="font-normal text-[var(--muted)]">
+                      (isteğe bağlı)
+                    </span>
+                  </label>
+                  <input
+                    id="date"
+                    type="date"
+                    value={dateValue}
+                    onChange={(e) => setDateValue(e.target.value)}
+                    className="field mt-2"
+                  />
+                  {dateValue && (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {DATE_LABELS.map((option) => (
+                        <button
+                          key={option}
+                          type="button"
+                          onClick={() => setDateLabel(option)}
+                          data-active={dateLabel === option}
+                          className="chip"
+                        >
+                          {option}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
 
-          <div>
-            <label className="block text-sm font-medium" htmlFor="description">
-              Buketi nasıl hayal ediyorsun?{" "}
-              <span className="font-normal text-[var(--muted)]">
-                (isteğe bağlı)
-              </span>
-            </label>
-            <textarea
-              id="description"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              maxLength={LIMITS.description}
-              rows={2}
-              placeholder="Neşeli, zarif, sıcak tonlarda ve bol yeşillikli."
-              className="field mt-2 resize-y"
-            />
-          </div>
+                <div>
+                  <label className="block text-sm font-medium" htmlFor="message">
+                    Çiçeğe yazılacak not{" "}
+                    <span className="font-normal text-[var(--muted)]">
+                      ({message.length}/{LIMITS.message})
+                    </span>
+                  </label>
+                  <textarea
+                    id="message"
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    maxLength={LIMITS.message}
+                    rows={3}
+                    placeholder="Seninle geçen her gün bir öncekinden güzel. İyi ki varsın."
+                    className="field mt-2 resize-y"
+                  />
+                  <p className="mt-1.5 text-xs text-[var(--muted)]">
+                    Hem sürpriz sayfasında hem de indirdiğin görselin üzerinde
+                    görünür.
+                  </p>
+                </div>
 
-          <div>
-            <span className="block text-sm font-medium">
-              Çiçekleri seç{" "}
-              <span className="font-normal text-[var(--muted)]">
-                ({flowers.length}/{LIMITS.flowers} seçili)
-              </span>
-            </span>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {FLOWERS.map((flower) => {
-                const active = flowers.includes(flower.label);
-                return (
-                  <button
-                    key={flower.label}
-                    type="button"
-                    onClick={() => toggleFlower(flower.label)}
-                    data-active={active}
-                    disabled={!active && flowers.length >= LIMITS.flowers}
-                    className="chip disabled:cursor-not-allowed disabled:opacity-35"
-                  >
-                    {flower.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div>
-            <span className="block text-sm font-medium">Stil seç</span>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {STYLES.map((option) => (
-                <button
-                  key={option.label}
-                  type="button"
-                  onClick={() => setStyle(option.label)}
-                  data-active={style === option.label}
-                  className="chip"
-                >
-                  {option.label}
+                <button type="button" onClick={goToDesign} className="btn-primary">
+                  Devam et
                 </button>
-              ))}
-            </div>
-          </div>
 
-          <button
-            type="button"
-            onClick={generate}
-            disabled={loading}
-            className="btn-primary"
-          >
-            {loading ? "Buketin hazırlanıyor" : "Buketi Oluştur"}
-          </button>
+                {error && (
+                  <p className="rounded-lg border border-[rgba(217,149,157,0.4)] bg-[rgba(217,149,157,0.1)] px-3 py-2 text-sm text-[var(--rose)]">
+                    {error}
+                  </p>
+                )}
+              </section>
+            ) : (
+              <section key="tasarim" className="step-panel mt-10 space-y-7">
+                <p className="text-center text-sm leading-relaxed text-[var(--muted)]">
+                  Şimdi buketin nasıl görüneceğine karar ver.
+                </p>
 
-          {loading && (
-            <p className="text-center text-sm text-[var(--muted)]">
-              Çiçekler diziliyor, birkaç saniye sürebilir...
-            </p>
-          )}
+                <div>
+                  <span className="block text-sm font-medium">
+                    Çiçekleri seç{" "}
+                    <span className="font-normal text-[var(--muted)]">
+                      ({flowers.length}/{LIMITS.flowers} seçili)
+                    </span>
+                  </span>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {FLOWERS.map((flower) => {
+                      const active = flowers.includes(flower.label);
+                      return (
+                        <button
+                          key={flower.label}
+                          type="button"
+                          onClick={() => toggleFlower(flower.label)}
+                          data-active={active}
+                          disabled={!active && flowers.length >= LIMITS.flowers}
+                          className="chip disabled:cursor-not-allowed disabled:opacity-35"
+                        >
+                          {/* Etiket çiçeğin gerçek renginde: gül kırmızı,
+                              ayçiçeği sarı, lavanta mor... */}
+                          <span
+                            className={flower.rainbow ? "chip-rainbow" : undefined}
+                            style={
+                              flower.rainbow
+                                ? undefined
+                                : { color: flower.color, opacity: active ? 1 : 0.85 }
+                            }
+                          >
+                            {flower.label}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
 
-          {error && (
-            <p className="rounded-lg border border-[rgba(217,149,157,0.4)] bg-[rgba(217,149,157,0.1)] px-3 py-2 text-sm text-[var(--rose)]">
-              {error}
-            </p>
-          )}
-        </section>
+                <div>
+                  <span className="block text-sm font-medium">Stil seç</span>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {STYLES.map((option) => (
+                      <button
+                        key={option.label}
+                        type="button"
+                        onClick={() => setStyle(option.label)}
+                        data-active={style === option.label}
+                        className="chip"
+                      >
+                        {option.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    className="block text-sm font-medium"
+                    htmlFor="description"
+                  >
+                    Buketi nasıl hayal ediyorsun?{" "}
+                    <span className="font-normal text-[var(--muted)]">
+                      (isteğe bağlı)
+                    </span>
+                  </label>
+                  <textarea
+                    id="description"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    maxLength={LIMITS.description}
+                    rows={2}
+                    placeholder="Neşeli, zarif, sıcak tonlarda ve bol yeşillikli."
+                    className="field mt-2 resize-y"
+                  />
+                </div>
+
+                <button
+                  type="button"
+                  onClick={generate}
+                  disabled={loading}
+                  className="btn-primary"
+                >
+                  {loading ? "Buketin hazırlanıyor" : "Buketi Oluştur"}
+                </button>
+
+                {loading && (
+                  <p className="text-center text-sm text-[var(--muted)]">
+                    Çiçekler diziliyor, birkaç saniye sürebilir...
+                  </p>
+                )}
+
+                {error && (
+                  <p className="rounded-lg border border-[rgba(217,149,157,0.4)] bg-[rgba(217,149,157,0.1)] px-3 py-2 text-sm text-[var(--rose)]">
+                    {error}
+                  </p>
+                )}
+
+                <button
+                  type="button"
+                  onClick={goBack}
+                  disabled={loading}
+                  className="w-full text-sm text-[var(--muted)] underline-offset-4 transition-colors hover:text-[var(--gold)] hover:underline disabled:opacity-50"
+                >
+                  ← Geri dön
+                </button>
+              </section>
+            )}
+          </>
+        )}
 
         {result && (
-          <section ref={resultRef} className="mt-16 scroll-mt-8">
+          <section ref={resultRef} className="mt-12 scroll-mt-8">
             <h2 className="font-[family-name:var(--font-cormorant)] text-3xl font-light tracking-[0.14em] text-[var(--gold)]">
               Buket hazır
             </h2>
@@ -550,7 +603,7 @@ export default function Home() {
                 disabled={loading}
                 className="btn-ghost flex-1"
               >
-                Yeniden oluştur
+                {loading ? "Hazırlanıyor..." : "Yeniden oluştur"}
               </button>
               {stampedUrl ? (
                 <a
@@ -566,6 +619,12 @@ export default function Home() {
                 </span>
               )}
             </div>
+
+            {error && (
+              <p className="mt-4 rounded-lg border border-[rgba(217,149,157,0.4)] bg-[rgba(217,149,157,0.1)] px-3 py-2 text-sm text-[var(--rose)]">
+                {error}
+              </p>
+            )}
           </section>
         )}
 
