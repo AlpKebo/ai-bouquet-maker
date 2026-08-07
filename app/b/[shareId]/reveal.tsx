@@ -55,12 +55,14 @@ export default function Reveal({ bouquet }: { bouquet: Bouquet }) {
 
   return (
     <div className="relative">
-      <div
-        aria-hidden
-        className="pointer-events-none fixed inset-0 -z-10 flex items-center justify-center overflow-hidden"
-      >
-        <span className="date-watermark">{bouquet.special_date || "💐"}</span>
-      </div>
+      {bouquet.special_date && (
+        <div
+          aria-hidden
+          className="pointer-events-none fixed inset-0 -z-10 flex items-center justify-center overflow-hidden"
+        >
+          <span className="date-watermark">{bouquet.special_date}</span>
+        </div>
+      )}
 
       <div
         aria-hidden
@@ -127,7 +129,7 @@ export default function Reveal({ bouquet }: { bouquet: Bouquet }) {
             <img
               src={bouquet.image_url}
               alt={`${name} için hazırlanmış buket`}
-              className="reveal-item mx-auto max-h-[42vh] w-full rounded-xl border border-[var(--gold-faint)] object-contain md:max-h-[80vh]"
+              className="bouquet-frame reveal-item mx-auto max-h-[42vh] w-full object-contain md:max-h-[72vh]"
               style={{ "--i": 1 } as CSSProperties}
             />
 

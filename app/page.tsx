@@ -307,13 +307,17 @@ export default function Home() {
 
   return (
     <div onPointerDown={(e) => spawnPetals(e.clientX, e.clientY)}>
-      {/* Arka plan: tarih filigranı */}
-      <div
-        aria-hidden
-        className="pointer-events-none fixed inset-0 -z-10 flex items-center justify-center overflow-hidden"
-      >
-        <span className="date-watermark">{specialDate || "💐"}</span>
-      </div>
+      {/* Arka plan: tarih filigranı. Tarih yoksa hiç basılmıyor —
+          emoji kendi renkleriyle geldiği için filigranın şeffaflığına
+          uymuyor ve açık zeminde leke gibi duruyordu. */}
+      {specialDate && (
+        <div
+          aria-hidden
+          className="pointer-events-none fixed inset-0 -z-10 flex items-center justify-center overflow-hidden"
+        >
+          <span className="date-watermark">{specialDate}</span>
+        </div>
+      )}
 
       {/* Tıklayınca çıkan çiçekler */}
       <div
@@ -473,7 +477,7 @@ export default function Home() {
                 </Link>
 
                 {error && (
-                  <p className="rounded-lg border border-[rgba(217,149,157,0.4)] bg-[rgba(217,149,157,0.1)] px-3 py-2 text-sm text-[var(--rose)]">
+                  <p className="alert">
                     {error}
                   </p>
                 )}
@@ -584,7 +588,7 @@ export default function Home() {
                 )}
 
                 {error && (
-                  <p className="rounded-lg border border-[rgba(217,149,157,0.4)] bg-[rgba(217,149,157,0.1)] px-3 py-2 text-sm text-[var(--rose)]">
+                  <p className="alert">
                     {error}
                   </p>
                 )}
@@ -611,7 +615,7 @@ export default function Home() {
             <img
               src={result.image_url}
               alt="Üretilen buket"
-              className="mt-5 w-full rounded-xl border border-[var(--gold-faint)]"
+              className="bouquet-frame mt-5 w-full"
             />
 
             {result.message && (
@@ -630,7 +634,7 @@ export default function Home() {
                   buketi ve notunu görecek. Link önizlemesi sürprizi bozmuyor.
                 </p>
 
-                <p className="mt-4 truncate rounded-lg border border-[var(--gold-faint)] bg-[rgba(0,0,0,0.25)] px-3 py-2.5 font-[family-name:var(--font-geist-mono)] text-xs text-[var(--foreground)]">
+                <p className="mt-4 truncate rounded-lg border border-[var(--gold-faint)] bg-white px-3 py-2.5 font-[family-name:var(--font-geist-mono)] text-xs text-[var(--foreground)]">
                   {shareUrl}
                 </p>
 
@@ -655,7 +659,7 @@ export default function Home() {
                 </div>
               </div>
             ) : (
-              <p className="mt-7 rounded-lg border border-[rgba(217,149,157,0.4)] bg-[rgba(217,149,157,0.1)] px-3 py-2 text-sm text-[var(--rose)]">
+              <p className="alert mt-7">
                 Buket üretildi ama kaydedilemediği için paylaşım linki
                 oluşturulamadı. Görseli indirip kendin gönderebilirsin.
               </p>
@@ -686,7 +690,7 @@ export default function Home() {
             </div>
 
             {error && (
-              <p className="mt-4 rounded-lg border border-[rgba(217,149,157,0.4)] bg-[rgba(217,149,157,0.1)] px-3 py-2 text-sm text-[var(--rose)]">
+              <p className="alert mt-4">
                 {error}
               </p>
             )}
@@ -709,7 +713,7 @@ export default function Home() {
                     src={bouquet.image_url}
                     alt="Buket"
                     loading="lazy"
-                    className="aspect-square w-full rounded-lg border border-[var(--gold-faint)] object-cover"
+                    className="aspect-square w-full rounded-lg border border-[var(--line)] bg-[var(--sky)] object-cover shadow-[var(--shadow)]"
                   />
                   <figcaption className="mt-1.5 truncate text-xs text-[var(--muted)]">
                     {[bouquet.style, bouquet.flowers.join(", ")]
