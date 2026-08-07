@@ -465,7 +465,7 @@ export default function Home() {
                 >
                   <span className="text-xl">💐</span>
                   <span className="flex-1">
-                    <span className="block text-sm font-medium text-[var(--gold)]">
+                    <span className="block text-sm font-medium text-[var(--rose-deep)]">
                       Çiçek galerisini keşfet
                     </span>
                     <span className="mt-0.5 block text-xs text-[var(--muted)]">
@@ -473,7 +473,7 @@ export default function Home() {
                       kolaylaşsın
                     </span>
                   </span>
-                  <span className="text-[var(--gold)]">→</span>
+                  <span className="text-[var(--rose)]">→</span>
                 </Link>
 
                 {error && (
@@ -499,7 +499,7 @@ export default function Home() {
                     <Link
                       href="/cicekler"
                       onClick={saveDraftBeforeGallery}
-                      className="shrink-0 text-xs text-[var(--gold)] underline-offset-4 hover:underline"
+                      className="shrink-0 text-xs text-[var(--rose)] underline-offset-4 hover:underline"
                     >
                       Galeride gör →
                     </Link>
@@ -597,7 +597,7 @@ export default function Home() {
                   type="button"
                   onClick={goBack}
                   disabled={loading}
-                  className="w-full text-sm text-[var(--muted)] underline-offset-4 transition-colors hover:text-[var(--gold)] hover:underline disabled:opacity-50"
+                  className="w-full text-sm text-[var(--muted)] underline-offset-4 transition-colors hover:text-[var(--rose-deep)] hover:underline disabled:opacity-50"
                 >
                   ← Geri dön
                 </button>
@@ -608,7 +608,7 @@ export default function Home() {
 
         {result && (
           <section ref={resultRef} className="mt-12 scroll-mt-8">
-            <h2 className="font-[family-name:var(--font-cormorant)] text-3xl font-light tracking-[0.14em] text-[var(--gold)]">
+            <h2 className="font-[family-name:var(--font-cormorant)] text-3xl font-light tracking-[0.14em] text-[var(--rose-deep)]">
               Buket hazır
             </h2>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -626,7 +626,7 @@ export default function Home() {
 
             {shareUrl ? (
               <div className="mt-7 rounded-xl border border-[var(--gold-dim)] bg-[var(--surface)] p-5">
-                <p className="text-sm font-medium text-[var(--gold)]">
+                <p className="text-sm font-medium text-[var(--rose-deep)]">
                   Sürpriz linki hazır
                 </p>
                 <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted)]">
@@ -699,7 +699,7 @@ export default function Home() {
 
         {gallery.length > 0 && (
           <section className="mt-20">
-            <h2 className="font-[family-name:var(--font-cormorant)] text-3xl font-light tracking-[0.14em] text-[var(--gold)]">
+            <h2 className="font-[family-name:var(--font-cormorant)] text-3xl font-light tracking-[0.14em] text-[var(--rose-deep)]">
               İlham galerisi
             </h2>
             <p className="mt-1.5 text-sm text-[var(--muted)]">
@@ -713,7 +713,7 @@ export default function Home() {
                     src={bouquet.image_url}
                     alt="Buket"
                     loading="lazy"
-                    className="aspect-square w-full rounded-lg border border-[var(--line)] bg-[var(--sky)] object-cover shadow-[var(--shadow)]"
+                    className="aspect-square w-full rounded-lg border border-[var(--line)] bg-[var(--tint)] object-cover shadow-[var(--shadow)]"
                   />
                   <figcaption className="mt-1.5 truncate text-xs text-[var(--muted)]">
                     {[bouquet.style, bouquet.flowers.join(", ")]

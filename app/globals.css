@@ -1,54 +1,68 @@
 @import "tailwindcss";
 
-/* Aydınlık, açık mavi–beyaz bir tema. Çiçek sitesi için koyu zemin
-   iç karartıcıydı; altın vurgular korundu ama artık beyaz kâğıt üzerine
-   basılmış bir davetiye hissi veriyor.
+/* Pembe, romantik bir tema. Pudra gülü bir kâğıda basılmış davetiye
+   hissi: zemin blush, mürekkep koyu erik, altın ise sadece ince
+   çizgilerde ve süslerde.
+
+   Renk işbölümü — ikisi birbirine karışmasın diye net ayrıldı:
+     · ALTIN  : ayraç çizgileri, ◆ süsleri, küçük büyük-harf üst başlıklar
+     · GÜL    : etkileşim (seçili çip, ana buton, bağlantı, adım noktası)
 
    Hediye sayfası olduğu için prefers-color-scheme'e uymuyor, her
    cihazda aynı görünüyor. */
 :root {
-  --background: #f3f8fd;
-  --foreground: #15293c;
-  --muted: #5c7488;
-  --line: rgba(21, 41, 60, 0.1);
+  --background: #fdf3f6;
+  --foreground: #40202f;
+  --muted: #8a6070;
+  --line: rgba(64, 32, 47, 0.1);
 
-  /* Altın açık zeminde okunacak kadar koyulaştırıldı. */
-  --gold: #a8842f;
-  --gold-soft: #c9a44f;
-  --gold-dim: rgba(168, 132, 47, 0.34);
-  --gold-faint: rgba(168, 132, 47, 0.16);
+  /* Etkileşim rengi */
+  --rose: #c94f7c;
+  --rose-deep: #a83a63;
+  --rose-dim: rgba(201, 79, 124, 0.32);
+  --rose-faint: rgba(201, 79, 124, 0.1);
 
-  --sky: #cfe3f6;
-  --rose: #b8455c;
-  --rose-faint: rgba(184, 69, 92, 0.09);
+  /* Süsleme rengi */
+  --gold: #b0873c;
+  --gold-dim: rgba(176, 135, 60, 0.34);
+  --gold-faint: rgba(176, 135, 60, 0.16);
+
+  --tint: #fbe4ec;
+  --alert: #9c2438;
+  --alert-faint: rgba(156, 36, 56, 0.08);
 
   --surface: rgba(255, 255, 255, 0.78);
   --surface-solid: #ffffff;
-  --shadow: 0 10px 30px rgba(29, 68, 105, 0.08);
+  --shadow: 0 10px 30px rgba(120, 50, 80, 0.09);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-gold: var(--gold);
+  --color-rose: var(--rose);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-serif: var(--font-cormorant);
 }
 
+/* Zemin body'de değil html'de: body kutusu içerikten kısa kaldığında
+   sabitlenmiş degrade yarıda kesiliyor ve açık temada bu dikiş
+   gözle görülüyordu. html her zaman tüm ekranı kaplıyor. */
 html {
   color-scheme: light;
+  background-color: var(--background);
+  /* Üstte gül pembesi bir hâle, altta krem bir aydınlık, sağda şeftali:
+     düz pembeyi kırıyor, sayfaya derinlik veriyor. */
+  background-image:
+    radial-gradient(1200px 660px at 50% -14%, rgba(244, 160, 192, 0.42), transparent 64%),
+    radial-gradient(900px 560px at 4% 104%, rgba(255, 246, 238, 0.95), transparent 62%),
+    radial-gradient(840px 520px at 98% 36%, rgba(233, 160, 150, 0.24), transparent 62%);
+  background-attachment: fixed;
 }
 
 body {
-  background-color: var(--background);
-  /* Üstte gökyüzü mavisi, altta beyaz bir aydınlık, sağda soluk bir
-     altın: düz beyazı kırıyor ama sayfayı karartmıyor. */
-  background-image:
-    radial-gradient(1200px 640px at 50% -14%, rgba(139, 190, 235, 0.34), transparent 64%),
-    radial-gradient(880px 540px at 4% 104%, rgba(255, 255, 255, 0.95), transparent 62%),
-    radial-gradient(820px 520px at 98% 38%, rgba(201, 164, 79, 0.11), transparent 62%);
-  background-attachment: fixed;
+  background: transparent;
   color: var(--foreground);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
@@ -61,7 +75,7 @@ body {
   font-weight: 300;
   letter-spacing: 0.06em;
   line-height: 1;
-  color: rgba(74, 122, 168, 0.09);
+  color: rgba(190, 105, 140, 0.11);
   white-space: nowrap;
 }
 
@@ -86,17 +100,17 @@ body {
   padding: 0.625rem 0.875rem;
   color: var(--foreground);
   outline: none;
-  box-shadow: 0 1px 2px rgba(29, 68, 105, 0.04);
+  box-shadow: 0 1px 2px rgba(120, 50, 80, 0.05);
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
 .field::placeholder {
-  color: rgba(92, 116, 136, 0.6);
+  color: rgba(138, 96, 112, 0.6);
 }
 
 .field:focus {
-  border-color: var(--gold-soft);
-  box-shadow: 0 0 0 3px rgba(201, 164, 79, 0.16);
+  border-color: var(--rose);
+  box-shadow: 0 0 0 3px rgba(201, 79, 124, 0.15);
 }
 
 .chip {
@@ -110,33 +124,33 @@ body {
 }
 
 .chip:hover {
-  border-color: var(--gold-dim);
+  border-color: var(--rose-dim);
 }
 
 .chip[data-active="true"] {
-  border-color: var(--gold);
-  background: rgba(201, 164, 79, 0.14);
-  color: var(--gold);
+  border-color: var(--rose);
+  background: var(--rose-faint);
+  color: var(--rose-deep);
   font-weight: 500;
 }
 
 .btn-primary {
   width: 100%;
-  border: 1px solid var(--gold);
+  border: 1px solid var(--rose);
   border-radius: 0.5rem;
-  background: linear-gradient(180deg, rgba(201, 164, 79, 0.2), rgba(201, 164, 79, 0.08));
+  background: linear-gradient(180deg, rgba(201, 79, 124, 0.16), rgba(201, 79, 124, 0.07));
   padding: 0.875rem 1rem;
   font-family: var(--font-cormorant), Georgia, serif;
   font-size: 1.25rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #7d6120;
+  color: var(--rose-deep);
   box-shadow: var(--shadow);
   transition: background-color 160ms ease, opacity 160ms ease;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: rgba(201, 164, 79, 0.28);
+  background: rgba(201, 79, 124, 0.24);
 }
 
 .btn-primary:disabled {
@@ -154,22 +168,23 @@ body {
 }
 
 .btn-ghost:hover:not(:disabled) {
-  border-color: var(--gold-dim);
-  color: var(--foreground);
+  border-color: var(--rose-dim);
+  color: var(--rose-deep);
 }
 
 .btn-ghost:disabled {
   opacity: 0.55;
 }
 
-/* Hata ve uyarı kutusu. Üç ayrı yerde tekrarlanıyordu. */
+/* Hata kutusu. Ana vurgu zaten pembe olduğu için uyarı ondan daha koyu
+   ve daha kırmızı bir tona çekildi, yoksa süs sanılıyordu. */
 .alert {
-  border: 1px solid rgba(184, 69, 92, 0.32);
+  border: 1px solid rgba(156, 36, 56, 0.35);
   border-radius: 0.5rem;
-  background: var(--rose-faint);
+  background: var(--alert-faint);
   padding: 0.5rem 0.75rem;
   font-size: 0.875rem;
-  color: var(--rose);
+  color: var(--alert);
 }
 
 /* Tek renge sığmayan çiçek (kır çiçekleri) için degrade etiket. */
@@ -192,12 +207,12 @@ body {
   width: 100%;
   align-items: center;
   gap: 0.875rem;
-  border: 1px solid var(--gold-faint);
+  border: 1px solid var(--rose-dim);
   border-radius: 0.75rem;
   background: linear-gradient(
     180deg,
     rgba(255, 255, 255, 0.95),
-    rgba(207, 227, 246, 0.4)
+    rgba(251, 228, 236, 0.75)
   );
   padding: 0.875rem 1rem;
   text-align: left;
@@ -206,7 +221,7 @@ body {
 }
 
 .gallery-cta:hover {
-  border-color: var(--gold-dim);
+  border-color: var(--rose);
   transform: translateY(-1px);
 }
 
@@ -237,19 +252,19 @@ body {
   border: 1px solid var(--line);
   border-radius: 0.75rem;
   /* Beyaz çiçek fotoğrafları beyaz sayfada kaybolmasın diye
-     çerçevenin içi hafif mavi. */
-  background: var(--sky);
+     çerçevenin içi hafif pembe. */
+  background: var(--tint);
   box-shadow: var(--shadow);
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
 .flower-card:hover:not(:disabled) .flower-card-frame {
-  border-color: var(--gold-dim);
+  border-color: var(--rose-dim);
 }
 
 .flower-card[data-active="true"] .flower-card-frame {
-  border-color: var(--gold);
-  box-shadow: 0 0 0 2px var(--gold), 0 10px 26px rgba(168, 132, 47, 0.22);
+  border-color: var(--rose);
+  box-shadow: 0 0 0 2px var(--rose), 0 10px 26px rgba(201, 79, 124, 0.24);
 }
 
 .flower-card-check {
@@ -261,7 +276,7 @@ body {
   width: 1.5rem;
   height: 1.5rem;
   border-radius: 9999px;
-  background: var(--gold);
+  background: var(--rose);
   color: #ffffff;
   font-size: 0.8rem;
   font-weight: 600;
@@ -284,9 +299,9 @@ body {
 }
 
 .step-dot[data-active="true"] {
-  border-color: var(--gold);
-  background: rgba(201, 164, 79, 0.16);
-  color: var(--gold);
+  border-color: var(--rose);
+  background: var(--rose-faint);
+  color: var(--rose-deep);
 }
 
 @keyframes step-in {
@@ -346,7 +361,7 @@ body {
 .envelope {
   font-size: clamp(4rem, 18vw, 6.5rem);
   line-height: 1;
-  filter: drop-shadow(0 18px 30px rgba(29, 68, 105, 0.18));
+  filter: drop-shadow(0 18px 30px rgba(201, 79, 124, 0.26));
   animation: envelope-float 3.4s ease-in-out infinite;
 }
 
@@ -373,7 +388,7 @@ body {
   border: 1px solid var(--line);
   border-radius: 0.75rem;
   background: var(--surface-solid);
-  box-shadow: 0 18px 44px rgba(29, 68, 105, 0.12);
+  box-shadow: 0 18px 44px rgba(120, 50, 80, 0.14);
 }
 
 @media (prefers-reduced-motion: reduce) {

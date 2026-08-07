@@ -33,7 +33,7 @@ export type FlowerGroup = (typeof FLOWER_GROUPS)[number];
 export const FLOWERS: readonly Flower[] = [
   // --- Klasikler ---
   { label: "Gül", en: "red roses", color: "#c62231", group: "Klasikler", meaning: "Tutkulu aşkın klasiği" },
-  { label: "Beyaz gül", en: "white roses", color: "#7d8794", group: "Klasikler", meaning: "Saf ve masum sevgi" },
+  { label: "Beyaz gül", en: "white roses", color: "#89808c", group: "Klasikler", meaning: "Saf ve masum sevgi" },
   { label: "Pembe gül", en: "pink roses", color: "#d4548c", group: "Klasikler", meaning: "Zarafet ve minnettarlık" },
   { label: "Lale", en: "tulips", color: "#d1502c", group: "Klasikler", meaning: "Kusursuz aşkın simgesi" },
   { label: "Papatya", en: "daisies", color: "#8a8272", group: "Klasikler", meaning: "Sadelik ve neşe" },
@@ -74,7 +74,7 @@ export const FLOWERS: readonly Flower[] = [
 
   // --- Yeşillik ve dolgu ---
   { label: "Okaliptüs", en: "eucalyptus branches", color: "#4f7d65", group: "Yeşillik ve dolgu", meaning: "Ferahlık veren yeşillik" },
-  { label: "Cipso", en: "baby's breath", color: "#828b93", group: "Yeşillik ve dolgu", meaning: "Saf ve sonsuz sevgi" },
+  { label: "Cipso", en: "baby's breath", color: "#8a848e", group: "Yeşillik ve dolgu", meaning: "Saf ve sonsuz sevgi" },
   { label: "Kartopu", en: "viburnum snowball flowers", color: "#6d8a66", group: "Yeşillik ve dolgu", meaning: "Yeni bir umut" },
   // Kır çiçeği tek renk değil; etiketi degrade yazılıyor.
   { label: "Kır çiçekleri", en: "wildflowers", color: "", rainbow: true, group: "Yeşillik ve dolgu", meaning: "Özgür ve doğal" },

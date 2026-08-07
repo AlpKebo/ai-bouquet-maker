@@ -109,7 +109,7 @@ export default function FlowerGallery() {
       ) : (
         grouped.map((section) => (
           <section key={section.group} className="mt-12">
-            <h2 className="font-[family-name:var(--font-cormorant)] text-2xl font-light tracking-[0.14em] text-[var(--gold)]">
+            <h2 className="font-[family-name:var(--font-cormorant)] text-2xl font-light tracking-[0.14em] text-[var(--rose-deep)]">
               {section.group}
             </h2>
             <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
@@ -129,10 +129,10 @@ export default function FlowerGallery() {
 
       {/* Seçim çubuğu hep ekranda: kullanıcı listeyi gezerken kaç tane
           seçtiğini ve nasıl geri döneceğini kaybetmesin. */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--gold-faint)] bg-[rgba(248,251,254,0.92)] backdrop-blur">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--gold-faint)] bg-[rgba(253,243,246,0.93)] backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center gap-4 px-5 py-4">
           <p className="flex-1 text-sm text-[var(--muted)]">
-            <span className="text-[var(--gold)]">{selected.length}</span> /{" "}
+            <span className="text-[var(--rose-deep)]">{selected.length}</span> /{" "}
             {LIMITS.flowers} seçili
             {selected.length > 0 && (
               <span className="ml-2 hidden truncate sm:inline">
@@ -148,7 +148,7 @@ export default function FlowerGallery() {
             type="button"
             onClick={useSelection}
             disabled={selected.length === 0}
-            className="btn-ghost border-[var(--gold)] text-[var(--gold)] disabled:opacity-40"
+            className="btn-ghost border-[var(--rose)] text-[var(--rose-deep)] disabled:opacity-40"
           >
             Seçimi kullan →
           </button>

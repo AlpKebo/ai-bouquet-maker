@@ -175,7 +175,7 @@ export default function Reveal({ bouquet }: { bouquet: Bouquet }) {
               >
                 <Link
                   href="/"
-                  className="text-sm text-[var(--muted)] underline-offset-4 transition-colors hover:text-[var(--gold)] hover:underline"
+                  className="text-sm text-[var(--muted)] underline-offset-4 transition-colors hover:text-[var(--rose-deep)] hover:underline"
                 >
                   Sen de sevdiğin birine buket hazırla →
                 </Link>
