@@ -125,6 +125,79 @@ body {
   color: transparent;
 }
 
+/* Ana formdaki galeri girişi. */
+.gallery-cta {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.875rem;
+  border: 1px solid var(--gold-faint);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  padding: 0.875rem 1rem;
+  text-align: left;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.gallery-cta:hover {
+  border-color: var(--gold-dim);
+  background: rgba(255, 255, 255, 0.055);
+}
+
+/* --- çiçek galerisi kartları --- */
+
+.flower-card {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border-radius: 0.75rem;
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.flower-card:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.flower-card:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.flower-card-frame {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--gold-faint);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.flower-card:hover:not(:disabled) .flower-card-frame {
+  border-color: var(--gold-dim);
+}
+
+.flower-card[data-active="true"] .flower-card-frame {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px var(--gold), 0 10px 26px rgba(217, 185, 107, 0.16);
+}
+
+.flower-card-check {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 9999px;
+  background: var(--gold);
+  color: #0a0e13;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
 /* --- adım göstergesi --- */
 
 .step-dot {

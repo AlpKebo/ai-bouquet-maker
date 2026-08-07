@@ -30,5 +30,8 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["node_modules"]
+  // scripts/ Next tarafından derlenmiyor; node ile doğrudan çalıştırılan
+  // tek seferlik araçlar. Node'un tip sıyırması ".ts" uzantılı import
+  // istiyor, Next'in tip kontrolü ise buna izin vermiyor — ayırdık.
+  "exclude": ["node_modules", "scripts"]
 }

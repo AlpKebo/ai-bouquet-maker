@@ -1,0 +1,45 @@
+// OTOMATİK ÜRETİLDİ — elle düzenleme.
+// Yeniden üretmek için: node scripts/generate-flower-images.ts
+//
+// Çiçek galerisindeki vesikalık görsellerin adresleri. Listeye yeni çiçek
+// eklendiğinde script sadece eksikleri üretir, mevcutlara dokunmaz.
+
+export const FLOWER_IMAGES: Record<string, string> = {
+  "Gül": "https://v3b.fal.media/files/b/0aa55c92/jFLNSEXeXDBnkpQXCc1us.jpg",
+  "Beyaz gül": "https://v3b.fal.media/files/b/0aa55c92/GwQ6Ua2vKX3DIgw8HcnXB.jpg",
+  "Pembe gül": "https://v3b.fal.media/files/b/0aa55ca3/i9olDF1EsxnZaNX6-QHw4.jpg",
+  "Lale": "https://v3b.fal.media/files/b/0aa55ca4/8tiEyTn4pAqNNa_swWbOi.jpg",
+  "Papatya": "https://v3b.fal.media/files/b/0aa55c93/o6mcg_MLi2SW-QSguxk_S.jpg",
+  "Karanfil": "https://v3b.fal.media/files/b/0aa55c93/F4soIJ75QHjM97DWZOx2J.jpg",
+  "Zambak": "https://v3b.fal.media/files/b/0aa55ca4/4LlEsSwfybJ7wKKdPq5qW.jpg",
+  "Şakayık": "https://v3b.fal.media/files/b/0aa55ca4/WoHBRTnxyDsfo9YatUIzR.jpg",
+  "Ortanca": "https://v3b.fal.media/files/b/0aa55c93/vsIcOnNoMwRxX_ZcDxbHB.jpg",
+  "Düğün çiçeği": "https://v3b.fal.media/files/b/0aa55c93/-7Nm9aAlGSkJMxiKQxfb3.jpg",
+  "Manolya": "https://v3b.fal.media/files/b/0aa55c94/NLgJjN8yBVcx3NlWNgmH5.jpg",
+  "Kamelya": "https://v3b.fal.media/files/b/0aa55c94/FswfaLeDYPOwKfhhTYD_B.jpg",
+  "Leylak": "https://v3b.fal.media/files/b/0aa55c94/vv8xOE4UXXt3eUE1_99js.jpg",
+  "Dahlia": "https://v3b.fal.media/files/b/0aa55c94/GUvOzuuZIZS-kCR05Nbl-.jpg",
+  "Şebboy": "https://v3b.fal.media/files/b/0aa55c94/0LujerxaQMCK3Vfjp2XL3.jpg",
+  "Ayçiçeği": "https://v3b.fal.media/files/b/0aa55c94/2gnsEJW7EvfPH4bQ0sWtA.jpg",
+  "Gerbera": "https://v3b.fal.media/files/b/0aa55ca6/pwBKPrFQuaDmC1oTjamd0.jpg",
+  "Nergis": "https://v3b.fal.media/files/b/0aa55ca6/A9SAiCpTkrEhOhKHHDFWU.jpg",
+  "Frezya": "https://v3b.fal.media/files/b/0aa55c95/Zc6Lsiw0dAx500P9NYvfj.jpg",
+  "Kadife çiçeği": "https://v3b.fal.media/files/b/0aa55c95/vFN6NaEOL7B2l2OUkBB5q.jpg",
+  "Glayöl": "https://v3b.fal.media/files/b/0aa55c95/M9TVCoK_WyFNKNEOl5OnU.jpg",
+  "Krizantem": "https://v3b.fal.media/files/b/0aa55c95/L1BVbazNYgKGXtWYrePzc.jpg",
+  "Begonvil": "https://v3b.fal.media/files/b/0aa55c96/sdFs4WzlfqV_-TM1-aQaR.jpg",
+  "Alstromerya": "https://v3b.fal.media/files/b/0aa55c96/rQWrZemLJUw2_RcK4RZFS.jpg",
+  "Orkide": "https://v3b.fal.media/files/b/0aa55ca7/ykaTZM5jbuhLgM7hRtJ68.jpg",
+  "Lavanta": "https://v3b.fal.media/files/b/0aa55c96/qUmEg2KK-NPKJCxHhdny0.jpg",
+  "Sümbül": "https://v3b.fal.media/files/b/0aa55c96/o-JxrVP9PTmBvzBBzJMe-.jpg",
+  "Menekşe": "https://v3b.fal.media/files/b/0aa55c96/6mzfC-z-FPYirmB2a_hh7.jpg",
+  "Süsen": "https://v3b.fal.media/files/b/0aa55c97/Nbgw2Lo2mL-Et-JwWTd9N.jpg",
+  "Anemon": "https://v3b.fal.media/files/b/0aa55c97/SBlJnfuIUuZtcXhy25DWc.jpg",
+  "Lisianthus": "https://v3b.fal.media/files/b/0aa55c97/1Zkx_F84Ch8OWq3v5nVHy.jpg",
+  "Gardenya": "https://v3b.fal.media/files/b/0aa55c97/L5_iLcxh8uc05-Zgve32k.jpg",
+  "Yasemin": "https://v3b.fal.media/files/b/0aa55ca8/WbEjka-WpQuGaoBMzWKEp.jpg",
+  "Okaliptüs": "https://v3b.fal.media/files/b/0aa55c97/_rdQqwJ0Ea0CXI1FzLPJr.jpg",
+  "Cipso": "https://v3b.fal.media/files/b/0aa55c97/NBB37bL7ENEbYdaiLN3F6.jpg",
+  "Kartopu": "https://v3b.fal.media/files/b/0aa55ca9/j9ss9iIl58WesRI9qj3_Y.jpg",
+  "Kır çiçekleri": "https://v3b.fal.media/files/b/0aa55ca9/D7aUegTNmoZOz_cnd-flu.jpg",
+};

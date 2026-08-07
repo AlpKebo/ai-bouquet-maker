@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   DATE_LABELS,
@@ -9,6 +10,7 @@ import {
   type Bouquet,
   type GalleryBouquet,
 } from "@/lib/constants";
+import { readDraft, writeDraft } from "@/lib/draft";
 import { stampGiftMessage } from "@/lib/stamp";
 
 const PETAL_CHARS = ["🌸", "🌷", "🌹", "🌺", "💐", "🌼"];
@@ -86,6 +88,40 @@ export default function Home() {
   useEffect(() => {
     loadGallery();
   }, []);
+
+  // Çiçek galerisinden dönen kullanıcının formu boş karşılamasın.
+  // Taslak sunucuda okunamayacağı için efekt içinde yüklüyoruz;
+  // ilk render sunucudakiyle birebir aynı kalıyor.
+  useEffect(() => {
+    function restoreDraft() {
+      const draft = readDraft();
+      if (!draft) return;
+      if (draft.recipientName) setRecipientName(draft.recipientName);
+      if (draft.message) setMessage(draft.message);
+      if (draft.dateValue) setDateValue(draft.dateValue);
+      if (draft.dateLabel) setDateLabel(draft.dateLabel);
+      if (draft.description) setDescription(draft.description);
+      if (draft.flowers?.length) setFlowers(draft.flowers);
+      if (draft.style) setStyle(draft.style);
+      if (draft.step) setStep(draft.step);
+    }
+    restoreDraft();
+  }, []);
+
+  // Galeriye geçmeden hemen önce formun tamamını saklıyoruz. Sürekli
+  // kaydetmek yerine sadece burada: sayfadan çıkılan tek yer burası.
+  function saveDraftBeforeGallery() {
+    writeDraft({
+      step,
+      recipientName,
+      message,
+      dateValue,
+      dateLabel,
+      description,
+      flowers,
+      style,
+    });
+  }
 
   async function loadGallery() {
     try {
@@ -416,6 +452,26 @@ export default function Home() {
                   Devam et
                 </button>
 
+                {/* Hangi çiçeği göndereceğine karar veremeyenler için:
+                    formu bırakmadan galeriye gidip seçip dönebiliyor. */}
+                <Link
+                  href="/cicekler"
+                  onClick={saveDraftBeforeGallery}
+                  className="gallery-cta"
+                >
+                  <span className="text-xl">💐</span>
+                  <span className="flex-1">
+                    <span className="block text-sm font-medium text-[var(--gold)]">
+                      Çiçek galerisini keşfet
+                    </span>
+                    <span className="mt-0.5 block text-xs text-[var(--muted)]">
+                      {FLOWERS.length} çeşidi anlamlarıyla gör, karar vermek
+                      kolaylaşsın
+                    </span>
+                  </span>
+                  <span className="text-[var(--gold)]">→</span>
+                </Link>
+
                 {error && (
                   <p className="rounded-lg border border-[rgba(217,149,157,0.4)] bg-[rgba(217,149,157,0.1)] px-3 py-2 text-sm text-[var(--rose)]">
                     {error}
@@ -429,12 +485,21 @@ export default function Home() {
                 </p>
 
                 <div>
-                  <span className="block text-sm font-medium">
-                    Çiçekleri seç{" "}
-                    <span className="font-normal text-[var(--muted)]">
-                      ({flowers.length}/{LIMITS.flowers} seçili)
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="text-sm font-medium">
+                      Çiçekleri seç{" "}
+                      <span className="font-normal text-[var(--muted)]">
+                        ({flowers.length}/{LIMITS.flowers} seçili)
+                      </span>
                     </span>
-                  </span>
+                    <Link
+                      href="/cicekler"
+                      onClick={saveDraftBeforeGallery}
+                      className="shrink-0 text-xs text-[var(--gold)] underline-offset-4 hover:underline"
+                    >
+                      Galeride gör →
+                    </Link>
+                  </div>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {FLOWERS.map((flower) => {
                       const active = flowers.includes(flower.label);
