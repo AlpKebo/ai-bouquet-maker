@@ -1,13 +1,6 @@
 // Çiçek ve stil listeleri. Türkçe etiket kullanıcıya gösterilir,
 // İngilizce karşılığı fal.ai prompt'una girer.
 
-// Buketin kime hazırlandığı ve sayfaya işlenen tarih.
-export const RECIPIENT_NAME = "Eda";
-export const SPECIAL_DATE = "01.01.2025";
-
-// İndirilen görsele damgalanan not. Seçilen çiçekten bağımsız, hep aynı.
-export const GIFT_MESSAGE = "Seni çok seven manitandan sana ufak bir hediye";
-
 export const FLOWERS = [
   { label: "Gül", en: "roses" },
   { label: "Lale", en: "tulips" },
@@ -37,13 +30,46 @@ export const STYLES = [
   { label: "Vintage", en: "vintage" },
 ] as const;
 
+// Tarihin ne anlama geldiğini kullanıcı seçer; sürpriz sayfasında ve
+// damgada bu etiketle birlikte görünür.
+export const DATE_LABELS = [
+  "Tanıştığımız gün",
+  "Yıl dönümümüz",
+  "Doğum günü",
+  "Sevgililer günü",
+  "İlk buluşmamız",
+  "Özel günümüz",
+] as const;
+
+// Kullanıcı girdisi sınırları. Hem formda hem sunucuda uygulanıyor:
+// formdaki sadece kolaylık, gerçek doğrulama API tarafında.
+export const LIMITS = {
+  name: 40,
+  message: 280,
+  description: 200,
+  dateLabel: 40,
+  specialDate: 24,
+  flowers: 6,
+} as const;
+
 export type Bouquet = {
   id: string;
-  recipient: string;
-  reason: string | null;
+  share_id: string;
+  sender_name: string | null;
+  recipient: string | null;
+  message: string | null;
+  special_date: string | null;
+  date_label: string | null;
   description: string | null;
   flowers: string[];
   style: string | null;
   image_url: string;
   created_at: string;
+};
+
+// Galeride gösterilen hâli: isim, mesaj ve tarih bilerek yok.
+export type GalleryBouquet = {
+  image_url: string;
+  flowers: string[];
+  style: string | null;
 };

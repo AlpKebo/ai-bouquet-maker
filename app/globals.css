@@ -174,9 +174,59 @@ body {
   animation: petal-rise 1500ms cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
 }
 
+/* Sürpriz sayfasındaki açılış patlaması daha uzun süre havada kalıyor. */
+.petal-slow {
+  animation-duration: 2600ms;
+}
+
+/* --- sürpriz sayfası --- */
+
+@keyframes envelope-float {
+  0%, 100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-14px) rotate(3deg);
+  }
+}
+
+.envelope {
+  font-size: clamp(4rem, 18vw, 6.5rem);
+  line-height: 1;
+  filter: drop-shadow(0 18px 34px rgba(217, 185, 107, 0.22));
+  animation: envelope-float 3.4s ease-in-out infinite;
+}
+
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* --i ile sıraya giriyor: başlık, görsel, not, tarih, alt bilgi. */
+.reveal-item {
+  opacity: 0;
+  animation: reveal-up 760ms cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+  animation-delay: calc(var(--i, 0) * 260ms);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .petal {
     animation-duration: 1ms;
     opacity: 0;
+  }
+
+  .envelope {
+    animation: none;
+  }
+
+  .reveal-item {
+    animation-duration: 1ms;
+    animation-delay: 0ms;
   }
 }

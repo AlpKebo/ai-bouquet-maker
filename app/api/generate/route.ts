@@ -1,16 +1,28 @@
 import { fal } from "@fal-ai/client";
 import { buildPrompt } from "@/lib/prompt";
-import { RECIPIENT_NAME } from "@/lib/constants";
+import { LIMITS } from "@/lib/constants";
 import { supabase } from "@/lib/supabase";
+import { checkLimits, createShareId, getClientIp, hashIp } from "@/lib/limits";
 
 fal.config({ credentials: process.env.FAL_KEY });
 
 type GenerateBody = {
-  reason?: string;
+  senderName?: string;
+  recipientName?: string;
+  message?: string;
+  specialDate?: string;
+  dateLabel?: string;
   description?: string;
   flowers?: string[];
   style?: string;
 };
+
+function clean(value: unknown, maxLength: number): string {
+  if (typeof value !== "string") return "";
+  // Satır sonlarını tek boşluğa indiriyoruz: hem damgada hem sürpriz
+  // sayfasında tek paragraf olarak görünüyor.
+  return value.replace(/\s+/g, " ").trim().slice(0, maxLength);
+}
 
 export async function POST(request: Request) {
   let body: GenerateBody;
@@ -20,11 +32,26 @@ export async function POST(request: Request) {
     return Response.json({ error: "Geçersiz istek." }, { status: 400 });
   }
 
-  const reason = (body.reason ?? "").trim();
-  const description = (body.description ?? "").trim();
-  const flowers = Array.isArray(body.flowers) ? body.flowers : [];
-  const style = (body.style ?? "").trim();
+  const senderName = clean(body.senderName, LIMITS.name);
+  const recipientName = clean(body.recipientName, LIMITS.name);
+  const message = clean(body.message, LIMITS.message);
+  const specialDate = clean(body.specialDate, LIMITS.specialDate);
+  const dateLabel = clean(body.dateLabel, LIMITS.dateLabel);
+  const description = clean(body.description, LIMITS.description);
+  const style = clean(body.style, 40);
+  const flowers = Array.isArray(body.flowers)
+    ? body.flowers
+        .map((f) => clean(f, 40))
+        .filter(Boolean)
+        .slice(0, LIMITS.flowers)
+    : [];
 
+  if (!recipientName) {
+    return Response.json(
+      { error: "Buketi kime hazırladığını yaz." },
+      { status: 400 }
+    );
+  }
   if (flowers.length === 0) {
     return Response.json({ error: "En az bir çiçek seç." }, { status: 400 });
   }
@@ -32,15 +59,25 @@ export async function POST(request: Request) {
     return Response.json({ error: "Bir stil seç." }, { status: 400 });
   }
 
-  const prompt = buildPrompt({ reason, description, flowers, style });
+  // fal.ai'a istek atmadan ÖNCE limitleri kontrol ediyoruz; aksi hâlde
+  // reddedilen istek de bakiyeden düşerdi.
+  const ipHash = hashIp(getClientIp(request));
+  const limit = await checkLimits(ipHash);
+  if (!limit.ok) {
+    return Response.json({ error: limit.error }, { status: limit.status });
+  }
 
-  let imageUrl: string;
+  const prompt = buildPrompt({ description, flowers, style });
+
+  let imageUrl: string | undefined;
   try {
-    const result = await fal.subscribe("fal-ai/flux/schnell", {
+    const result = await fal.subscribe("fal-ai/flux-2-pro", {
       input: {
         prompt,
+        // square_hd = 1024x1024 = 1 MP. Daha büyük boyut faturayı
+        // megapiksel başına katlıyor, bilerek kare kalıyoruz.
         image_size: "square_hd",
-        num_images: 1,
+        output_format: "jpeg",
       },
     });
     imageUrl = result.data?.images?.[0]?.url;
@@ -53,28 +90,39 @@ export async function POST(request: Request) {
     );
   }
 
+  const shareId = createShareId();
   const { data, error } = await supabase
     .from("bouquets")
     .insert({
-      recipient: RECIPIENT_NAME,
-      reason,
-      description,
+      share_id: shareId,
+      sender_name: senderName || null,
+      recipient: recipientName,
+      message: message || null,
+      special_date: specialDate || null,
+      date_label: dateLabel || null,
+      description: description || null,
       flowers,
       style,
       image_url: imageUrl,
+      ip_hash: ipHash,
     })
     .select()
     .single();
 
   if (error) {
-    // Görsel üretildi; kayıt başarısız olsa bile kullanıcıya gösterelim.
+    // Görsel üretildi ve parası ödendi; kaydedemesek bile kullanıcıya
+    // gösterelim. Paylaşım linki veremiyoruz, indirme yine de çalışır.
     console.error("Supabase hatası:", error);
     return Response.json({
       bouquet: {
         id: crypto.randomUUID(),
-        recipient: RECIPIENT_NAME,
-        reason,
-        description,
+        share_id: "",
+        sender_name: senderName || null,
+        recipient: recipientName,
+        message: message || null,
+        special_date: specialDate || null,
+        date_label: dateLabel || null,
+        description: description || null,
         flowers,
         style,
         image_url: imageUrl,

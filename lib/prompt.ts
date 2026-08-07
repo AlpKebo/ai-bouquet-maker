@@ -1,8 +1,6 @@
 import { FLOWERS, STYLES } from "./constants";
 
 export type BouquetInput = {
-  /** Alp'e bırakılan kişisel not. Kaydediliyor ama prompt'a girmiyor. */
-  reason: string;
   description: string;
   flowers: string[];
   style: string;
@@ -13,34 +11,44 @@ function toEnglish(label: string, list: readonly { label: string; en: string }[]
   return list.find((item) => item.label === label)?.en ?? label.toLowerCase();
 }
 
-// Kullanıcının ham girdisi doğrudan modele gitmez.
-// Burada yapılandırılmış, İngilizce bir üretim prompt'una dönüştürülür.
+function joinEnglish(items: string[]) {
+  if (items.length <= 1) return items[0] ?? "";
+  return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+}
+
+// Kullanıcının ham girdisi doğrudan modele gitmez; burada yapılandırılmış,
+// İngilizce bir üretim prompt'una dönüştürülür.
+//
+// Kişisel bilgiler (isim, tarih, mesaj) prompt'a BİLEREK girmiyor:
+// modelin görsele okunaksız yazı basmasına yol açıyor ve buketin
+// kompozisyonunu bozuyor. O bilgiler görsele sonradan canvas ile işleniyor.
 export function buildPrompt(input: BouquetInput): string {
   const flowers = input.flowers.map((f) => toEnglish(f, FLOWERS));
   const style = toEnglish(input.style, STYLES);
 
   const parts = [
-    "Create a beautiful romantic flower bouquet as a gift for a beloved girlfriend.",
+    "A professionally arranged fresh flower bouquet, presented as a romantic gift.",
   ];
 
   if (flowers.length > 0) {
-    const list =
-      flowers.length === 1
-        ? flowers[0]
-        : `${flowers.slice(0, -1).join(", ")} and ${flowers[flowers.length - 1]}`;
-    parts.push(`Include ${list}.`);
+    parts.push(
+      `The bouquet is composed of ${joinEnglish(flowers)}, arranged so each type of bloom is clearly distinguishable.`
+    );
   }
 
   if (input.description.trim()) {
     parts.push(`Desired look: ${input.description.trim()}.`);
   }
 
-  // input.reason bilerek atlanıyor: o Alp'e yazılan bir not, buketin tarifi
-  // değil. Prompt'a koyarsak görseli alakasız şekilde etkiler.
+  parts.push(`Overall style: ${style}.`);
 
-  parts.push(`Style: ${style}.`);
+  // flux-2 pro detay ve ışık tarifine iyi yanıt veriyor; buket gibi
+  // yoğun dokulu bir öznede asıl farkı bu satırlar yaratıyor.
   parts.push(
-    "Professionally arranged floral composition, soft natural lighting, clean neutral background, highly detailed, photorealistic, high quality."
+    "Wrapped in soft matte paper with a satin ribbon, held upright against a clean neutral studio backdrop.",
+    "Soft diffused window light from the side, gentle shadows, shallow depth of field.",
+    "Crisp petal texture, natural botanical detail, true-to-life colors, no wilting.",
+    "Editorial florist photography, shot on a 85mm lens, high resolution, photorealistic."
   );
 
   return parts.join(" ");

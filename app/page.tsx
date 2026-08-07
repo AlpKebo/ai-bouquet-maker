@@ -2,12 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import {
+  DATE_LABELS,
   FLOWERS,
-  GIFT_MESSAGE,
-  RECIPIENT_NAME,
-  SPECIAL_DATE,
+  LIMITS,
   STYLES,
   type Bouquet,
+  type GalleryBouquet,
 } from "@/lib/constants";
 import { stampGiftMessage } from "@/lib/stamp";
 
@@ -25,8 +25,33 @@ type Petal = {
   size: number;
 };
 
+/** "2024-03-12" -> "12.03.2024". Boşsa boş döner. */
+function formatDate(iso: string) {
+  if (!iso) return "";
+  const parsed = new Date(iso);
+  if (Number.isNaN(parsed.getTime())) return "";
+  return parsed.toLocaleDateString("tr-TR");
+}
+
+function slugify(value: string) {
+  const map: Record<string, string> = {
+    ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u",
+  };
+  return (
+    value
+      .toLowerCase()
+      .replace(/[çğıöşü]/g, (ch) => map[ch] ?? ch)
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") || "sevgilim"
+  );
+}
+
 export default function Home() {
-  const [reason, setReason] = useState("");
+  const [senderName, setSenderName] = useState("");
+  const [recipientName, setRecipientName] = useState("");
+  const [message, setMessage] = useState("");
+  const [dateValue, setDateValue] = useState("");
+  const [dateLabel, setDateLabel] = useState<string>(DATE_LABELS[0]);
   const [description, setDescription] = useState("");
   const [flowers, setFlowers] = useState<string[]>([]);
   const [style, setStyle] = useState("");
@@ -36,44 +61,58 @@ export default function Home() {
   const [preparingDownload, setPreparingDownload] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<Bouquet | null>(null);
-  const [history, setHistory] = useState<Bouquet[]>([]);
+  const [copied, setCopied] = useState(false);
+  const [gallery, setGallery] = useState<GalleryBouquet[]>([]);
+
+  // Sunucuda window yok; ilk render'da boş kalıyor. Paylaşım kutusu ancak
+  // buket üretildikten sonra göründüğü için bu boşluk hiç ekrana düşmüyor.
+  const [origin] = useState(() =>
+    typeof window === "undefined" ? "" : window.location.origin
+  );
 
   const [petals, setPetals] = useState<Petal[]>([]);
   const nextPetalId = useRef(0);
+  const resultRef = useRef<HTMLElement | null>(null);
+
+  const specialDate = formatDate(dateValue);
+  const shareUrl =
+    result?.share_id && origin ? `${origin}/b/${result.share_id}` : "";
 
   useEffect(() => {
-    loadHistory();
+    loadGallery();
   }, []);
 
-  async function loadHistory() {
+  async function loadGallery() {
     try {
       const res = await fetch("/api/bouquets");
       const data = await res.json();
-      if (res.ok) setHistory(data.bouquets ?? []);
+      if (res.ok) setGallery(data.bouquets ?? []);
     } catch {
-      // Geçmiş yüklenemezse sessiz geç, ana akışı bozmasın.
+      // Galeri yüklenemezse sessiz geç, ana akışı bozmasın.
     }
   }
+
+  // Buket hazır olunca sonuca kaydır.
+  useEffect(() => {
+    if (!result) return;
+    resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [result]);
 
   // Buket gelir gelmez notu görsele damgalayıp indirilebilir bir blob
   // hazırlıyoruz. Böylece "İndir" gerçek bir <a download> oluyor: tarayıcı
   // script'le tetiklenen indirmeleri engellemiyor ve tıklama anında iniyor.
   useEffect(() => {
-    if (!result) {
-      setStampedUrl("");
-      return;
-    }
+    if (!result) return;
 
     let cancelled = false;
     let objectUrl = "";
 
-    setStampedUrl("");
-    setPreparingDownload(true);
-
-    (async () => {
+    async function prepareDownload(bouquet: Bouquet) {
+      setStampedUrl("");
+      setPreparingDownload(true);
       try {
         const res = await fetch(
-          `/api/download?url=${encodeURIComponent(result.image_url)}`
+          `/api/download?url=${encodeURIComponent(bouquet.image_url)}`
         );
         if (!res.ok) throw new Error("Görsel alınamadı.");
 
@@ -94,10 +133,13 @@ export default function Home() {
           .getPropertyValue("--font-cormorant")
           .trim();
 
+        const metaLine = [bouquet.recipient?.toUpperCase(), bouquet.special_date]
+          .filter(Boolean)
+          .join("  ·  ");
+
         stampGiftMessage(ctx, canvas.width, canvas.height, {
-          message: GIFT_MESSAGE,
-          date: SPECIAL_DATE,
-          name: RECIPIENT_NAME,
+          message: bouquet.message ?? "",
+          metaLine,
           serif: serif || undefined,
         });
 
@@ -114,7 +156,9 @@ export default function Home() {
       } finally {
         if (!cancelled) setPreparingDownload(false);
       }
-    })();
+    }
+
+    prepareDownload(result);
 
     return () => {
       cancelled = true;
@@ -144,12 +188,29 @@ export default function Home() {
   }, []);
 
   function toggleFlower(label: string) {
-    setFlowers((prev) =>
-      prev.includes(label) ? prev.filter((f) => f !== label) : [...prev, label]
-    );
+    setFlowers((prev) => {
+      if (prev.includes(label)) return prev.filter((f) => f !== label);
+      if (prev.length >= LIMITS.flowers) return prev;
+      return [...prev, label];
+    });
+  }
+
+  async function copyLink() {
+    if (!shareUrl) return;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setError("Link kopyalanamadı, elle seçip kopyalayabilirsin.");
+    }
   }
 
   async function generate() {
+    if (!recipientName.trim()) {
+      setError("Sevgilinin adını yaz.");
+      return;
+    }
     if (flowers.length === 0) {
       setError("En az bir çiçek seç.");
       return;
@@ -165,7 +226,16 @@ export default function Home() {
       const res = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ reason, description, flowers, style }),
+        body: JSON.stringify({
+          senderName,
+          recipientName,
+          message,
+          specialDate,
+          dateLabel: specialDate ? dateLabel : "",
+          description,
+          flowers,
+          style,
+        }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -173,7 +243,7 @@ export default function Home() {
         return;
       }
       setResult(data.bouquet);
-      loadHistory();
+      loadGallery();
     } catch {
       setError("Bir hata oluştu. Lütfen tekrar dene.");
     } finally {
@@ -181,14 +251,16 @@ export default function Home() {
     }
   }
 
+  const displayName = recipientName.trim() || "SEVGİLİNE";
+
   return (
     <div onPointerDown={(e) => spawnPetals(e.clientX, e.clientY)}>
-      {/* Arka plan: tarih filigranı ve köşe ışıkları */}
+      {/* Arka plan: tarih filigranı */}
       <div
         aria-hidden
         className="pointer-events-none fixed inset-0 -z-10 flex items-center justify-center overflow-hidden"
       >
-        <span className="date-watermark">{SPECIAL_DATE}</span>
+        <span className="date-watermark">{specialDate || "💐"}</span>
       </div>
 
       {/* Tıklayınca çıkan çiçekler */}
@@ -218,10 +290,10 @@ export default function Home() {
       <main className="mx-auto max-w-3xl px-5 py-12 sm:py-20">
         <header className="text-center">
           <p className="text-[0.7rem] uppercase tracking-[0.42em] text-[var(--muted)]">
-            {`${RECIPIENT_NAME}'s Bouquet Maker`}
+            Bouquet Maker
           </p>
-          <h1 className="mt-5 font-[family-name:var(--font-cormorant)] text-6xl font-light tracking-[0.22em] text-[var(--foreground)] sm:text-7xl">
-            {RECIPIENT_NAME.toUpperCase()}
+          <h1 className="mt-5 font-[family-name:var(--font-cormorant)] text-5xl font-light tracking-[0.18em] text-[var(--foreground)] sm:text-7xl">
+            {displayName.toUpperCase()}
           </h1>
 
           <div className="mx-auto mt-6 flex max-w-xs items-center gap-4">
@@ -230,49 +302,117 @@ export default function Home() {
             <div className="hairline flex-1" />
           </div>
 
-          <p className="mt-5 font-[family-name:var(--font-cormorant)] text-xl tracking-[0.3em] text-[var(--gold)]">
-            {SPECIAL_DATE}
-          </p>
-          <p className="mt-4 text-sm text-[var(--muted)]">
-            {"Manitanın kredi kartını çaldın, istediğin çiçeği tasarla!"}
+          {specialDate && (
+            <p className="mt-5 font-[family-name:var(--font-cormorant)] text-xl tracking-[0.3em] text-[var(--gold)]">
+              {specialDate}
+            </p>
+          )}
+          <p className="mt-4 text-sm leading-relaxed text-[var(--muted)]">
+            Sevgiline dakikalar içinde ona özel bir buket hazırla.
+            <br className="hidden sm:block" /> Adını, tarihinizi ve notunu yaz —
+            gerisini biz halledelim.
           </p>
         </header>
 
         <section className="mt-14 space-y-7">
-          <div>
-            <label className="block text-sm font-medium" htmlFor="recipient">
-              Bu buket kimin için?
-            </label>
-            <input
-              id="recipient"
-              value={RECIPIENT_NAME}
-              readOnly
-              className="field mt-2"
-            />
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label className="block text-sm font-medium" htmlFor="recipient">
+                Sevgilinin adı
+              </label>
+              <input
+                id="recipient"
+                value={recipientName}
+                onChange={(e) => setRecipientName(e.target.value)}
+                maxLength={LIMITS.name}
+                placeholder="Elif"
+                className="field mt-2"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium" htmlFor="sender">
+                Senin adın{" "}
+                <span className="font-normal text-[var(--muted)]">
+                  (isteğe bağlı)
+                </span>
+              </label>
+              <input
+                id="sender"
+                value={senderName}
+                onChange={(e) => setSenderName(e.target.value)}
+                maxLength={LIMITS.name}
+                placeholder="Ahmet"
+                className="field mt-2"
+              />
+            </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium" htmlFor="reason">
-              {"Alp'e bir not"}
+            <label className="block text-sm font-medium" htmlFor="message">
+              Ona yazacağın not{" "}
+              <span className="font-normal text-[var(--muted)]">
+                ({message.length}/{LIMITS.message})
+              </span>
             </label>
             <textarea
-              id="reason"
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              rows={2}
-              placeholder="Kartını geri vermiyorum bu arada."
+              id="message"
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              maxLength={LIMITS.message}
+              rows={3}
+              placeholder="Seninle geçen her gün bir öncekinden güzel. İyi ki varsın."
               className="field mt-2 resize-y"
             />
+            <p className="mt-1.5 text-xs text-[var(--muted)]">
+              Bu not hem sürpriz sayfasında hem de indirdiğin görselin üzerinde
+              görünür.
+            </p>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium" htmlFor="date">
+              Özel tarihiniz{" "}
+              <span className="font-normal text-[var(--muted)]">
+                (isteğe bağlı)
+              </span>
+            </label>
+            <input
+              id="date"
+              type="date"
+              value={dateValue}
+              onChange={(e) => setDateValue(e.target.value)}
+              className="field mt-2"
+            />
+            {dateValue && (
+              <div className="mt-3 flex flex-wrap gap-2">
+                {DATE_LABELS.map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    onClick={() => setDateLabel(option)}
+                    data-active={dateLabel === option}
+                    className="chip"
+                  >
+                    {option}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           <div>
             <label className="block text-sm font-medium" htmlFor="description">
-              Buketi nasıl hayal ediyorsun?
+              Buketi nasıl hayal ediyorsun?{" "}
+              <span className="font-normal text-[var(--muted)]">
+                (isteğe bağlı)
+              </span>
             </label>
             <textarea
               id="description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
+              maxLength={LIMITS.description}
               rows={2}
               placeholder="Neşeli, zarif, sıcak tonlarda ve bol yeşillikli."
               className="field mt-2 resize-y"
@@ -283,21 +423,25 @@ export default function Home() {
             <span className="block text-sm font-medium">
               Çiçekleri seç{" "}
               <span className="font-normal text-[var(--muted)]">
-                ({flowers.length} seçili)
+                ({flowers.length}/{LIMITS.flowers} seçili)
               </span>
             </span>
             <div className="mt-3 flex flex-wrap gap-2">
-              {FLOWERS.map((flower) => (
-                <button
-                  key={flower.label}
-                  type="button"
-                  onClick={() => toggleFlower(flower.label)}
-                  data-active={flowers.includes(flower.label)}
-                  className="chip"
-                >
-                  {flower.label}
-                </button>
-              ))}
+              {FLOWERS.map((flower) => {
+                const active = flowers.includes(flower.label);
+                return (
+                  <button
+                    key={flower.label}
+                    type="button"
+                    onClick={() => toggleFlower(flower.label)}
+                    data-active={active}
+                    disabled={!active && flowers.length >= LIMITS.flowers}
+                    className="chip disabled:cursor-not-allowed disabled:opacity-35"
+                  >
+                    {flower.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -324,8 +468,14 @@ export default function Home() {
             disabled={loading}
             className="btn-primary"
           >
-            {loading ? "Hazırlanıyor" : "Buketi Oluştur"}
+            {loading ? "Buketin hazırlanıyor" : "Buketi Oluştur"}
           </button>
+
+          {loading && (
+            <p className="text-center text-sm text-[var(--muted)]">
+              Çiçekler diziliyor, birkaç saniye sürebilir...
+            </p>
+          )}
 
           {error && (
             <p className="rounded-lg border border-[rgba(217,149,157,0.4)] bg-[rgba(217,149,157,0.1)] px-3 py-2 text-sm text-[var(--rose)]">
@@ -335,9 +485,9 @@ export default function Home() {
         </section>
 
         {result && (
-          <section className="mt-16">
+          <section ref={resultRef} className="mt-16 scroll-mt-8">
             <h2 className="font-[family-name:var(--font-cormorant)] text-3xl font-light tracking-[0.14em] text-[var(--gold)]">
-              Buketin hazır
+              Buket hazır
             </h2>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -345,58 +495,70 @@ export default function Home() {
               alt="Üretilen buket"
               className="mt-5 w-full rounded-xl border border-[var(--gold-faint)]"
             />
-            <dl className="mt-5 space-y-1.5 text-sm">
-              <div>
-                <dt className="inline text-[var(--gold)]">Çiçekler: </dt>
-                <dd className="inline text-[var(--muted)]">
-                  {result.flowers.join(", ")}
-                </dd>
-              </div>
-              <div>
-                <dt className="inline text-[var(--gold)]">Stil: </dt>
-                <dd className="inline text-[var(--muted)]">{result.style}</dd>
-              </div>
-              {result.description && (
-                <div>
-                  <dt className="inline text-[var(--gold)]">Tarif: </dt>
-                  <dd className="inline text-[var(--muted)]">
-                    {result.description}
-                  </dd>
-                </div>
-              )}
-              {result.reason && (
-                <div>
-                  <dt className="inline text-[var(--gold)]">
-                    {"Alp'e notun: "}
-                  </dt>
-                  <dd className="inline text-[var(--muted)]">{result.reason}</dd>
-                </div>
-              )}
-            </dl>
 
-            <p className="mt-5 font-[family-name:var(--font-cormorant)] text-lg italic text-[var(--muted)]">
-              “{GIFT_MESSAGE}”
-              <span className="mt-1 block text-xs not-italic tracking-[0.2em] text-[var(--gold)]">
-                indirdiğinde görselin üzerine işlenir
-              </span>
-            </p>
+            {result.message && (
+              <p className="mt-6 font-[family-name:var(--font-cormorant)] text-lg italic leading-relaxed text-[var(--foreground)]">
+                “{result.message}”
+              </p>
+            )}
 
-            <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+            {shareUrl ? (
+              <div className="mt-7 rounded-xl border border-[var(--gold-dim)] bg-[var(--surface)] p-5">
+                <p className="text-sm font-medium text-[var(--gold)]">
+                  Sürpriz linki hazır
+                </p>
+                <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted)]">
+                  Bu linki {result.recipient}&apos;e gönder. Açtığında adını,
+                  buketi ve notunu görecek. Link önizlemesi sürprizi bozmuyor.
+                </p>
+
+                <p className="mt-4 truncate rounded-lg border border-[var(--gold-faint)] bg-[rgba(0,0,0,0.25)] px-3 py-2.5 font-[family-name:var(--font-geist-mono)] text-xs text-[var(--foreground)]">
+                  {shareUrl}
+                </p>
+
+                <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                  <button
+                    type="button"
+                    onClick={copyLink}
+                    className="btn-ghost flex-1"
+                  >
+                    {copied ? "Kopyalandı ✓" : "Linki kopyala"}
+                  </button>
+                  <a
+                    href={`https://wa.me/?text=${encodeURIComponent(
+                      `Sana küçük bir sürprizim var 💌 ${shareUrl}`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-ghost flex-1 text-center"
+                  >
+                    WhatsApp&apos;tan gönder
+                  </a>
+                </div>
+              </div>
+            ) : (
+              <p className="mt-7 rounded-lg border border-[rgba(217,149,157,0.4)] bg-[rgba(217,149,157,0.1)] px-3 py-2 text-sm text-[var(--rose)]">
+                Buket üretildi ama kaydedilemediği için paylaşım linki
+                oluşturulamadı. Görseli indirip kendin gönderebilirsin.
+              </p>
+            )}
+
+            <div className="mt-4 flex flex-col gap-2 sm:flex-row">
               <button
                 type="button"
                 onClick={generate}
                 disabled={loading}
                 className="btn-ghost flex-1"
               >
-                Tekrar oluştur
+                Yeniden oluştur
               </button>
               {stampedUrl ? (
                 <a
                   href={stampedUrl}
-                  download={`${RECIPIENT_NAME.toLowerCase()}-icin-buket.jpg`}
+                  download={`${slugify(result.recipient ?? "")}-icin-buket.jpg`}
                   className="btn-ghost flex-1 text-center"
                 >
-                  İndir
+                  Görseli indir
                 </a>
               ) : (
                 <span className="btn-ghost flex-1 cursor-default text-center opacity-60">
@@ -407,22 +569,28 @@ export default function Home() {
           </section>
         )}
 
-        {history.length > 0 && (
+        {gallery.length > 0 && (
           <section className="mt-20">
             <h2 className="font-[family-name:var(--font-cormorant)] text-3xl font-light tracking-[0.14em] text-[var(--gold)]">
-              Geçmiş buketler
+              İlham galerisi
             </h2>
+            <p className="mt-1.5 text-sm text-[var(--muted)]">
+              Başkalarının hazırladığı buketler. İsimler ve notlar gizli.
+            </p>
             <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {history.map((bouquet) => (
-                <figure key={bouquet.id}>
+              {gallery.map((bouquet, i) => (
+                <figure key={`${bouquet.image_url}-${i}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={bouquet.image_url}
-                    alt="Geçmiş buket"
+                    alt="Buket"
+                    loading="lazy"
                     className="aspect-square w-full rounded-lg border border-[var(--gold-faint)] object-cover"
                   />
                   <figcaption className="mt-1.5 truncate text-xs text-[var(--muted)]">
-                    {bouquet.style} · {bouquet.flowers.join(", ")}
+                    {[bouquet.style, bouquet.flowers.join(", ")]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </figcaption>
                 </figure>
               ))}
@@ -437,7 +605,7 @@ export default function Home() {
             <div className="hairline flex-1" />
           </div>
           <p className="mt-5 font-[family-name:var(--font-cormorant)] text-sm tracking-[0.3em] text-[var(--muted)]">
-            {RECIPIENT_NAME.toUpperCase()} · {SPECIAL_DATE}
+            BOUQUET MAKER
           </p>
         </footer>
       </main>

@@ -20,24 +20,26 @@ const cormorant = Cormorant_Garamond({
   style: ["normal", "italic"],
 });
 
-// WhatsApp/iMessage önizlemesi bu başlığı gösteriyor. Sürprizi bozmamak için
-// buketten hiç bahsetmiyor.
-const SHARE_TITLE = "En değerlime";
-const SHARE_DESCRIPTION = "Sana küçük bir şey hazırladım. Aç bakalım.";
+// Ana sayfanın önizlemesi ürünü anlatıyor. Paylaşılan sürpriz sayfası
+// (/b/[shareId]) bu başlığı kendi metadata'sıyla eziyor; oradaki metin
+// bilerek buketten hiç bahsetmiyor.
+const TITLE = "Bouquet Maker — Sevgiline özel buket";
+const DESCRIPTION =
+  "Sevgiline dakikalar içinde ona özel bir buket hazırla. Adını, tarihinizi ve notunu yaz, çıkan linki gönder.";
 
 export const metadata: Metadata = {
-  title: SHARE_TITLE,
-  description: SHARE_DESCRIPTION,
+  title: TITLE,
+  description: DESCRIPTION,
   openGraph: {
-    title: SHARE_TITLE,
-    description: SHARE_DESCRIPTION,
+    title: TITLE,
+    description: DESCRIPTION,
     type: "website",
     locale: "tr_TR",
   },
   twitter: {
     card: "summary",
-    title: SHARE_TITLE,
-    description: SHARE_DESCRIPTION,
+    title: TITLE,
+    description: DESCRIPTION,
   },
 };
 
